@@ -1,0 +1,8 @@
+/* Mobile polish: 16px inputs (stops iPhone zoom on focus), price never wraps, smaller WhatsApp button */
+@media (max-width:768px){
+  input,select,textarea{font-size:16px!important}
+  .cart-item > :last-child{white-space:nowrap;flex:0 0 auto}
+  .cart-item-info{flex:1 1 auto;min-width:0}
+  .whatsapp-float{width:46px!important;height:46px!important;font-size:26px!important;bottom:14px!important;left:12px!important;opacity:.92}
+  body{padding-bottom:70px}
+}
