@@ -343,7 +343,7 @@
     chips.className = 'rx-chips';
     chips.id = 'rx-shop-chips';
     chips.style.display = 'none';
-    if (anchor && anchor.parentNode) {
+    var cat0 = document.getElementById('categories'); if (cat0 && cat0.parentNode) { cat0.parentNode.insertBefore(bar, cat0.nextSibling); cat0.parentNode.insertBefore(chips, bar.nextSibling); } else if (anchor && anchor.parentNode) {
       anchor.parentNode.insertBefore(bar, anchor);
       anchor.parentNode.insertBefore(chips, anchor);
     } else {
