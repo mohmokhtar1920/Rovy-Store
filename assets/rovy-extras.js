@@ -599,7 +599,7 @@
       tries++;
       var cur = null;
       try { if (typeof currentProduct !== 'undefined' && currentProduct) cur = currentProduct; } catch (e) {}
-      if (!cur && tries < 40) return;
+      if (!cur && tries === 8) { rest('/rest/v1/products?id=eq.' + id + '&select=*').then(function (r) { return r.json(); }).then(function (rows) { window.__rxProd = rows && rows[0]; }).catch(function () {}); } if (!cur && window.__rxProd) cur = window.__rxProd; if (!cur && tries < 40) return;
       clearInterval(timer);
       if (!cur) return;
       pushRecent(cur);
