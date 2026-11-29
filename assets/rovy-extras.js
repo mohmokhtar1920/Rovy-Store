@@ -561,7 +561,7 @@
       rail.id = 'rx-recent-rail';
       rail.className = 'rx-rail';
       rail.innerHTML = railHtml(t('شوهد مؤخراً', 'Recently viewed'), merged);
-      var anchor = document.getElementById('relatedSection') || document.getElementById('newArrivals') || document.querySelector('footer');
+      var anchor = document.getElementById('relatedSection') || document.querySelector('footer');
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(rail, anchor);
       else document.body.appendChild(rail);
     });
