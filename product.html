@@ -7,7 +7,7 @@
     <title>تفاصيل المنتج | ROVY STORE</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    <script src="assets/rovy-extras.js" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
         body { background: #fafafa; color: #222; }
@@ -650,7 +650,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
         }
 
         async function loadReviews() {
-            const { data } = await supabaseClient.from('reviews').select('*').eq('product_id', productId).order('created_at', { ascending: false });
+            const { data } = await supabaseClient.from('reviews').select('id,product_id,customer_name,rating,comment,created_at').eq('product_id', productId).order('created_at', { ascending: false });
             const reviewsSection = document.getElementById('reviewsSection');
             const reviewsList = document.getElementById('reviewsList');
             const avgRatingText = document.getElementById('avgRatingText');
