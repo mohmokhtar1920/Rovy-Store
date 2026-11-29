@@ -715,13 +715,13 @@
       .catch(function () {});
   }
   function cartTotal() {
-    var el = document.getElementById('totalPrice');
+    var el = document.getElementById('totalPrice') || document.getElementById('productCartTotal');
     if (!el) return 0;
     var txt = String(el.textContent || '').replace(/[^\d.]/g, '');
     return num(txt);
   }
   function renderShipHint() {
-    var cart = document.getElementById('cartItems');
+    var cart = document.getElementById('cartItems') || document.getElementById('productCartItems');
     if (!cart || !shipPromo) return;
     var host = document.getElementById('rx-ship-hint');
     if (!host) {
@@ -779,7 +779,7 @@
       ensureCompareBar();
       mountProductExtras();
       var rel = document.getElementById('relatedGrid');
-      if (rel) new MutationObserver(function () { decorateCards(rel); }).observe(rel, { childList: true });
+      if (rel) new MutationObserver(function () { decorateCards(rel); }).observe(rel, { childList: true }); var pcart = document.getElementById('productCartItems'); if (pcart) new MutationObserver(function () { renderShipHint(); }).observe(pcart, { childList: true }); var ptot = document.getElementById('productCartTotal'); if (ptot) new MutationObserver(function () { renderShipHint(); }).observe(ptot, { childList: true, characterData: true, subtree: true });
       loadShippingPromo();
     } else {
       mountWishButton();
