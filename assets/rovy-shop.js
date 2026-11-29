@@ -76,7 +76,7 @@
       '.rx-sheet-foot button{flex:1;border-radius:14px;padding:14px;font-size:14px;font-weight:800;cursor:pointer}',
       '.rx-sheet-apply{border:0;background:#171717;color:#fff}',
       '.rx-sheet-reset{border:1px solid #dcd6c8;background:#fff;color:#55504a;flex:0 0 40%}',
-      '.rx-hide{display:none!important}',
+      '.rx-hide{display:none!important}','#rx-shop-tools{display:none!important}','#rx-compare-bar{bottom:84px!important}',
       '.rx-empty{grid-column:1/-1;text-align:center;color:#777;padding:26px}'
     ].join('');
     var el = document.createElement('style');
