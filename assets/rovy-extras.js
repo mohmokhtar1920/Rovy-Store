@@ -600,11 +600,11 @@
       var cur = null;
       try { if (typeof currentProduct !== 'undefined' && currentProduct) cur = currentProduct; } catch (e) {}
       if (!cur && tries === 8) { rest('/rest/v1/products?id=eq.' + id + '&select=*').then(function (r) { return r.json(); }).then(function (rows) { window.__rxProd = rows && rows[0]; }).catch(function () {}); } if (!cur && window.__rxProd) cur = window.__rxProd; if (!cur && tries < 40) return;
-      clearInterval(timer);
+      if (tries >= 40) clearInterval(timer);
       if (!cur) return;
-      pushRecent(cur);
-      mountComplementary(cur);
-      mountRecentRail();
+      if (!window.__rxOnce) pushRecent(cur);
+      if (!window.__rxOnce) mountComplementary(cur);
+      if (!window.__rxOnce) { mountRecentRail(); window.__rxOnce = 1; }
 
       var host = document.getElementById('addToCartBtn');
       if (host && !document.getElementById('rx-product-actions')) {
