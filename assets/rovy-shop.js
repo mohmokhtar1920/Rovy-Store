@@ -97,7 +97,15 @@
     return fetch(SUPABASE_URL + '/rest/v1/product_variants?select=product_id,size,color,stock', {
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      var ck = function (c) { return String(c || '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\s+/g, ' ').trim().toLowerCase(); };
+      var canon = {};
       (rows || []).forEach(function (v) {
+        if (!v.color) return;
+        var k = ck(v.color), cur = canon[k], hasH = /[\u0623\u0625\u0622]/.test(v.color);
+        if (!cur || (hasH && !/[\u0623\u0625\u0622]/.test(cur))) canon[k] = String(v.color).trim();
+      });
+      (rows || []).forEach(function (v) {
+        if (v.color) v.color = canon[ck(v.color)];
         var id = Number(v.product_id);
         if (!variantsByProduct[id]) variantsByProduct[id] = [];
         variantsByProduct[id].push(v);
