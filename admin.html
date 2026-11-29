@@ -1232,6 +1232,7 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     if($('opsPending'))$('opsPending').textContent=pending;
     if($('opsPayments'))$('opsPayments').textContent=paymentsPending;
     if($('opsStock'))$('opsStock').textContent=lowStock;
+    try{const lowEl=$('opsStock')&&$('opsStock').parentElement&&$('opsStock').parentElement.querySelector('small');if(lowEl){const names=products.filter(p=>p.is_active!==false&&(p.has_variants?Number(p.variant_stock||0):Number(p.stock||0))<=3).slice(0,3).map(p=>p.name||('#'+p.id));lowEl.textContent=names.length?names.join('، ')+(lowStock>names.length?' و'+(lowStock-names.length)+' كمان':''):'مخزون كل المنتجات كويس';}}catch(e){}
     if($('opsInProgress'))$('opsInProgress').textContent=inProgress;
     if($('dashboardDate'))$('dashboardDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     $('recentOrders').innerHTML=orders.length?`<table><thead><tr><th>الطلب</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>${orders.slice(0,6).map(o=>orderRow(o,true)).join('')}</tbody></table>`:'<div class="empty">لا توجد طلبات حتى الآن.</div>';
@@ -1919,4 +1920,4 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
 })();
 </script>
 </body>
-  </html>
+    </html>
