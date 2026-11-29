@@ -701,13 +701,15 @@
 
   /* ---------- free shipping progress in cart ---------- */
   var shipPromo = null;
+  var catPromos = [];
   function loadShippingPromo() {
     rest('/rest/v1/rpc/public_list_active_promotions', { method: 'POST', body: {} })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         var list = Array.isArray(rows) ? rows : [];
-        var freeShip = list.filter(function (p) { return p && p.promotion_type === 'free_shipping'; });
-        if (!freeShip.length) return;
+        catPromos = list.filter(function (p) { return p && p.target_category && (p.promotion_type === 'free_shipping' || p.promotion_type === 'buy_x_get_y'); });
+        var freeShip = list.filter(function (p) { return p && p.promotion_type === 'free_shipping' && !p.target_category; });
+        if (!freeShip.length) { if (catPromos.length) renderShipHint(); return; }
         freeShip.sort(function (a, b) { return num(b.min_order_amount) - num(a.min_order_amount); });
         shipPromo = freeShip[0];
         renderShipHint();
@@ -720,9 +722,19 @@
     var txt = String(el.textContent || '').replace(/[^\d.]/g, '');
     return num(txt);
   }
+  var CAT_AR = { Men: 'الرجالي', Women: 'الحريمي', Sports: 'الرياضة', Kids: 'الأطفال' };
+  function catLabel(c) { return t('قسم ' + (CAT_AR[c] || c), c + ' items'); }
+  function cartItemsList() { try { return JSON.parse(localStorage.getItem('rovyCart') || '[]') || []; } catch (e) { return []; } }
+  function qtyInCategory(list, cat) {
+    var c = String(cat || '').toLowerCase();
+    return list.reduce(function (s, i) {
+      var ic = String(i.category || '').toLowerCase();
+      return s + ((ic === c || ic.indexOf(c + '/') === 0) ? num(i.quantity || 1) : 0);
+    }, 0);
+  }
   function renderShipHint() {
     var cart = document.getElementById('cartItems') || document.getElementById('productCartItems');
-    if (!cart || !shipPromo) return; if (shipPromo.target_category) { var oldHint = document.getElementById('rx-ship-hint'); if (oldHint) oldHint.style.display = 'none'; return; }
+    if (!cart || (!shipPromo && !catPromos.length)) return;
     var host = document.getElementById('rx-ship-hint');
     if (!host) {
       host = document.createElement('div');
@@ -730,21 +742,44 @@
       host.className = 'rx-ship';
       cart.parentNode.insertBefore(host, cart);
     }
-    var total = cartTotal();
-    var minAmount = num(shipPromo.min_order_amount);
-    var minQty = num(shipPromo.min_quantity);
-    var items = 0;
-    try { items = (JSON.parse(localStorage.getItem('rovyCart') || '[]') || []).reduce(function (s, i) { return s + num(i.quantity || 1); }, 0); } catch (e) {}
     var parts = [];
-    if (minAmount > 0) {
-      parts.push(total >= minAmount
-        ? t('مبروك، التوصيل مجاني على الطلب ده 🎉', 'You have free delivery on this order 🎉')
-        : t('باقي ' + money(minAmount - total) + ' وتحصل على توصيل مجاني', 'Add ' + money(minAmount - total) + ' more for free delivery'));
+    var list = cartItemsList();
+    if (shipPromo) {
+      var total = cartTotal();
+      var minAmount = num(shipPromo.min_order_amount);
+      var minQty = num(shipPromo.min_quantity);
+      var items = list.reduce(function (s, i) { return s + num(i.quantity || 1); }, 0);
+      if (minAmount > 0) {
+        parts.push(total >= minAmount
+          ? t('مبروك، التوصيل مجاني على الطلب ده 🎉', 'You have free delivery on this order 🎉')
+          : t('باقي ' + money(minAmount - total) + ' وتحصل على توصيل مجاني', 'Add ' + money(minAmount - total) + ' more for free delivery'));
+      }
+      if (minQty > 0) {
+        parts.push(items >= minQty
+          ? t('عدد القطع مؤهل للتوصيل المجاني 🎉', 'Your item count qualifies for free delivery 🎉')
+          : t('أضف ' + (minQty - items) + ' قطعة إضافية وتحصل على توصيل مجاني', 'Add ' + (minQty - items) + ' more item(s) for free delivery'));
+      }
     }
-    if (minQty > 0) {
-      parts.push(items >= minQty
-        ? t('عدد القطع مؤهل للتوصيل المجاني 🎉', 'Your item count qualifies for free delivery 🎉')
-        : t('أضف ' + (minQty - items) + ' قطعة إضافية وتحصل على توصيل مجاني', 'Add ' + (minQty - items) + ' more item(s) for free delivery'));
+    if (list.length) {
+      catPromos.forEach(function (p) {
+        var q = qtyInCategory(list, p.target_category);
+        if (!q) return;
+        var label = catLabel(p.target_category);
+        if (p.promotion_type === 'free_shipping') {
+          var need = num(p.min_quantity) || 3;
+          parts.push(q >= need
+            ? t('توصيل مجاني متاح على ' + label + ' 🎉 (التأكيد في صفحة إتمام الطلب)', 'Free delivery applies to ' + label + ' 🎉 (confirmed at checkout)')
+            : t('أضف ' + (need - q) + ' قطعة من ' + label + ' وتحصل على توصيل مجاني', 'Add ' + (need - q) + ' more ' + label + ' for free delivery'));
+        } else {
+          var buy = num(p.buy_quantity) || 2, free = num(p.free_quantity) || 1;
+          if (q >= buy + free) {
+            parts.push(t('عرض اشترِ ' + buy + ' واحصل على ' + free + ' مجانًا متاح على ' + label + ' 🎉 (الخصم بيظهر في صفحة إتمام الطلب)', 'Buy ' + buy + ' get ' + free + ' free applies to ' + label + ' 🎉 (discount shown at checkout)'));
+          } else {
+            var more = (buy + free) - q;
+            parts.push(t('أضف ' + more + ' قطعة من ' + label + ' وواحدة منهم تبقى مجانًا (اشترِ ' + buy + ' واحصل على ' + free + ')', 'Add ' + more + ' more ' + label + ' and ' + free + ' is free (buy ' + buy + ' get ' + free + ')'));
+          }
+        }
+      });
     }
     if (!parts.length) { host.style.display = 'none'; return; }
     host.style.display = '';
