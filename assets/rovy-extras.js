@@ -67,9 +67,9 @@
   var productCache = {};
   function fetchProductsByIds(list) {
     var missing = list.filter(function (id) { return !productCache[id]; });
-    if (!missing.length) return Promise.resolve(missing.map(function (id) { return productCache[id]; }));
+    if (!missing.length) return Promise.resolve(list.map(function (id) { return productCache[id]; }).filter(Boolean));
     var filter = 'in.(' + missing.join(',') + ')';
-    return rest('/rest/v1/products?select=id,name,name_en,price,compare_at_price,image_url,category,stock,is_active&id=' + encodeURIComponent(filter))
+    return rest('/rest/v1/products?select=id,name,name_en,price,compare_at_price,image_url,category,stock,is_active&id=' + filter)
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         (rows || []).forEach(function (p) { productCache[Number(p.id)] = p; });
@@ -722,7 +722,7 @@
   }
   function renderShipHint() {
     var cart = document.getElementById('cartItems') || document.getElementById('productCartItems');
-    if (!cart || !shipPromo) return;
+    if (!cart || !shipPromo) return; if (shipPromo.target_category) { var oldHint = document.getElementById('rx-ship-hint'); if (oldHint) oldHint.style.display = 'none'; return; }
     var host = document.getElementById('rx-ship-hint');
     if (!host) {
       host = document.createElement('div');
