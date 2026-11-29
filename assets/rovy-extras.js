@@ -683,7 +683,7 @@
         body: [{ product_id: Number(product.id), email: email, source: 'product_page' }]
       }).then(function (r) {
         btn.disabled = false;
-        if (r.ok) {
+        if (r.ok || r.status === 409) {
           msg.style.color = '#2e7d32';
           msg.textContent = t('تم التسجيل. هنبلغك أول ما المنتج يرجع.', 'Saved. We will email you when it is back.');
           input.value = '';
