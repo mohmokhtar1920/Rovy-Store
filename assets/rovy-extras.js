@@ -754,7 +754,7 @@
   /* ---------- boot ---------- */
   function boot() {
     injectStyles();
-    var page = location.pathname.split('/').pop() || 'index.html';
+    var page = location.pathname.split('/').pop() || 'index.html'; if (page && page.indexOf('.') === -1) page = page + '.html';
     if (page === 'index.html' || page === '') {
       mountWishButton();
       ensureCompareBar();
