@@ -82,9 +82,6 @@
     if (n !== img.getAttribute('src')) img.setAttribute('src', n);
   }
   function scan(root) { (root.querySelectorAll ? root.querySelectorAll('img') : []).forEach(fix); }
-  var css = '@media(max-width:768px){.rovy-premium-hero{background-image:__GRAD__,url(\'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1100&q=75\')!important}}';
-  css = css.replace('__GRAD__', 'linear-gradient(0deg,rgba(10,9,8,.88) 0%,rgba(10,9,8,.66) 36%,rgba(10,9,8,0) 62%)');
-  var st = document.createElement('style'); st.id = 'rv-img-styles'; st.textContent = css; document.head.appendChild(st);
   function start() {
     scan(document);
     new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'IMG') fix(n); else scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
