@@ -650,7 +650,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
         }
 
         async function loadReviews() {
-            const { data } = await supabaseClient.from('reviews').select('id,product_id,customer_name,rating,comment,created_at').eq('product_id', productId).order('created_at', { ascending: false });
+            const { data } = await supabaseClient.from('reviews_public').select('*').eq('product_id', productId).order('created_at', { ascending: false });
             const reviewsSection = document.getElementById('reviewsSection');
             const reviewsList = document.getElementById('reviewsList');
             const avgRatingText = document.getElementById('avgRatingText');
@@ -673,7 +673,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
                     reviewsList.innerHTML += `
                         <div class="review-card">
                             <div class="review-top">
-                                <span class="reviewer-name">${escapeHTML(review.customer_name||'عميل')} ${review.customer_user_id?'<span style="display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:12px;background:#eaf7ef;color:#187a43;font-size:11px;font-weight:800">مشتري موثّق</span>':''}</span>
+                                <span class="reviewer-name">${escapeHTML(review.customer_name||'عميل')} ${review.verified_purchase?'<span style="display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:12px;background:#eaf7ef;color:#187a43;font-size:11px;font-weight:800">مشتري موثّق</span>':''}</span>
                                 <span class="review-date">${new Date(review.created_at).toLocaleDateString('ar-EG')}</span>
                             </div>
                             <div style="margin-bottom: 8px;">${starsHtml}</div>
