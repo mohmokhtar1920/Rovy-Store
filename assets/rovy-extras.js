@@ -64,6 +64,60 @@
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
   }
+  /* ---------- account sync (wishlist) ---------- */
+  var AUTH_STORAGE_KEY = 'sb-bkjwfmjxmxgxgaxwrnsh-auth-token';
+  function session() {
+    try {
+      var s = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+      if (!s || !s.access_token || !s.user || !s.user.id) return null;
+      var exp = Number(s.expires_at) || 0;
+      if (exp && exp * 1000 < Date.now() + 30000) return null;
+      return { token: s.access_token, uid: s.user.id, email: s.user.email || '' };
+    } catch (e) { return null; }
+  }
+  function restAuth(path, opts, sess) {
+    opts = opts || {};
+    var headers = { apikey: anonKey(), 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess.token };
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(restUrl() + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  }
+  function syncWishlistFromAccount() {
+    var sess = session();
+    if (!sess) return;
+    restAuth('/rest/v1/wishlist_items?select=product_id', {}, sess)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!rows) return;
+        var remote = rows.map(function (x) { return Number(x.product_id); }).filter(function (n) { return Number.isSafeInteger(n) && n > 0; });
+        var local = read(LS.wishlist).map(function (x) { return typeof x === 'object' ? x : { id: Number(x) }; });
+        var localIds = local.map(function (x) { return Number(x.id); });
+        var merged = local.slice();
+        remote.forEach(function (id) { if (localIds.indexOf(id) === -1) merged.push({ id: id }); });
+        if (merged.length !== local.length) write(LS.wishlist, merged);
+        var toUpload = localIds.filter(function (id) { return remote.indexOf(id) === -1; })
+          .map(function (id) { return { user_id: sess.uid, product_id: id }; });
+        if (toUpload.length) {
+          restAuth('/rest/v1/wishlist_items', { method: 'POST', body: toUpload, prefer: 'resolution=ignore-duplicates,return=minimal' }, sess).catch(function () {});
+        }
+        updateWishCount();
+        renderWishPanel();
+      })
+      .catch(function () {});
+  }
+  function pushWishChange(id, on) {
+    var sess = session();
+    if (!sess) return;
+    if (on) {
+      restAuth('/rest/v1/wishlist_items', { method: 'POST', body: [{ user_id: sess.uid, product_id: Number(id) }], prefer: 'resolution=ignore-duplicates,return=minimal' }, sess).catch(function () {});
+    } else {
+      restAuth('/rest/v1/wishlist_items?user_id=eq.' + encodeURIComponent(sess.uid) + '&product_id=eq.' + Number(id), { method: 'DELETE' }, sess).catch(function () {});
+    }
+  }
+
   var productCache = {};
   function fetchProductsByIds(list) {
     var missing = list.filter(function (id) { return !productCache[id]; });
@@ -107,6 +161,11 @@
       '.rx-panel-head h3{margin:0;font-size:17px}',
       '.rx-panel-body{flex:1;overflow:auto;padding:14px 16px}',
       '.rx-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #ece7dd}',
+      '.rx-sync-note{font-size:12px;color:#77736c;margin:0 0 10px;display:flex;gap:6px;align-items:center}',
+      '.rx-bis-consent{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#555;margin-top:10px;line-height:1.6}',
+      '.rx-bis-consent input{margin-top:3px}',
+      '.rx-share-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}',
+      '.rx-size-guide-link{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#555;margin-top:8px;text-decoration:none;border-bottom:1px dashed #999}',
       '.rx-item img{width:64px;height:78px;object-fit:cover;border-radius:10px;background:#eee}',
       '.rx-item-main{flex:1;min-width:0}',
       '.rx-item-title{font-size:14px;font-weight:700;margin:0 0 4px;color:#171717}',
@@ -176,6 +235,7 @@
     if (idx > -1) list.splice(idx, 1);
     else list.unshift(data ? snapshot(data) : { id: Number(id) });
     write(LS.wishlist, list);
+    pushWishChange(id, idx === -1);
     return idx === -1;
   }
 
@@ -320,11 +380,14 @@
     var body = document.getElementById('rx-wish-body');
     if (!body) return;
     var list = read(LS.wishlist).map(function (x) { return typeof x === 'object' ? x : { id: Number(x) }; });
+    var syncNote = session()
+      ? '<p class="rx-sync-note"><i class="fas fa-cloud-arrow-down" aria-hidden="true"></i> ' + esc(t('محفوظة في حسابك ومتزامنة على كل أجهزتك', 'Saved to your account and synced across your devices')) + '</p>'
+      : '<p class="rx-sync-note"><i class="fas fa-user" aria-hidden="true"></i> ' + esc(t('سجل الدخول عشان مفضلتك تتحفظ في حسابك وتشتغل على أي جهاز', 'Sign in so your wishlist is saved to your account on any device')) + '</p>';
     if (!list.length) {
-      body.innerHTML = '<p class="rx-empty">' + esc(t('قائمة المفضلة فاضية. اضغط القلب على أي منتج لحفظه هنا.', 'Your wishlist is empty. Tap the heart on any product to save it here.')) + '</p>';
+      body.innerHTML = syncNote + '<p class="rx-empty">' + esc(t('قائمة المفضلة فاضية. اضغط القلب على أي منتج لحفظه هنا.', 'Your wishlist is empty. Tap the heart on any product to save it here.')) + '</p>';
       return;
     }
-    body.innerHTML = list.map(function (p) {
+    body.innerHTML = syncNote + list.map(function (p) {
       return [
         '<div class="rx-item">',
         '<img src="' + esc(imgOf(p)) + '" alt="" loading="lazy">',
@@ -636,6 +699,8 @@
         host.parentNode.insertBefore(wrap, host.nextSibling);
       }
 
+      mountProductMeta(cur);
+
       var stock = num(cur.stock);
       if (stock > 0 && stock <= 5) {
         var note = document.getElementById('stockNotice');
@@ -651,6 +716,74 @@
     }, 250);
   }
 
+  function mountProductMeta(cur) {
+    if (document.getElementById('rx-delivery-eta')) return;
+    var anchor = document.getElementById('rx-product-actions') || document.getElementById('addToCartBtn');
+    if (!anchor || !anchor.parentNode) return;
+    var eta = document.createElement('p');
+    eta.id = 'rx-delivery-eta';
+    eta.className = 'rx-ship';
+    eta.style.margin = '10px 0 0';
+    eta.innerHTML = '<i class="fas fa-truck" aria-hidden="true"></i> ' + esc(t('التسليم المتوقع: من 2 إلى 5 أيام عمل داخل القاهرة والجيزة، ومن 3 إلى 7 أيام عمل للمحافظات الأخرى', 'Estimated delivery: 2-5 business days in Cairo & Giza, 3-7 business days in other governorates'));
+    anchor.parentNode.insertBefore(eta, anchor.nextSibling);
+    var sg = document.createElement('a');
+    sg.id = 'rx-size-guide-link';
+    sg.className = 'rx-size-guide-link';
+    sg.href = 'size-guide.html';
+    sg.innerHTML = '<i class="fas fa-ruler-combined" aria-hidden="true"></i> ' + esc(t('دليل المقاسات', 'Size guide'));
+    eta.parentNode.insertBefore(sg, eta.nextSibling);
+    var url = location.origin + location.pathname + '?id=' + Number(cur.id);
+    var name = nameOf(cur);
+    var row = document.createElement('div');
+    row.className = 'rx-share-row';
+    row.innerHTML = [
+      '<a class="rx-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(name + ' | ROVY STORE ' + url) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> ' + esc(t('شارك على واتساب', 'Share on WhatsApp')) + '</a>',
+      '<button type="button" class="rx-btn" id="rx-share-copy"><i class="fas fa-link" aria-hidden="true"></i> ' + esc(t('انسخ اللينك', 'Copy link')) + '</button>'
+    ].join('');
+    sg.parentNode.insertBefore(row, sg.nextSibling);
+    var copyBtn = document.getElementById('rx-share-copy');
+    copyBtn.addEventListener('click', function () {
+      var done = function () { copyBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> ' + esc(t('اتنسخ', 'Copied')); setTimeout(function () { copyBtn.innerHTML = '<i class="fas fa-link" aria-hidden="true"></i> ' + esc(t('انسخ اللينك', 'Copy link')); }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
+      else { var ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); done(); }
+    });
+    try {
+      var setOg = function (prop, val) { var m = document.querySelector('meta[property="' + prop + '"]'); if (m && val) m.content = val; };
+      setOg('og:title', name + ' | ROVY STORE');
+      setOg('og:description', t('شوف ' + name + ' من ROVY STORE مع الدفع عند الاستلام.', 'See ' + name + ' at ROVY STORE with cash on delivery.'));
+      if (cur.image_url) setOg('og:image', cur.image_url);
+      document.title = name + ' | ROVY STORE';
+      var ld = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: name,
+        brand: { '@type': 'Brand', name: 'ROVY STORE' },
+        offers: {
+          '@type': 'Offer',
+          url: url,
+          priceCurrency: 'EGP',
+          price: num(cur.price),
+          availability: num(cur.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+        }
+      };
+      if (cur.image_url) ld.image = [cur.image_url];
+      var s1 = document.createElement('script');
+      s1.type = 'application/ld+json';
+      s1.id = 'rx-jsonld-product';
+      s1.textContent = JSON.stringify(ld);
+      document.head.appendChild(s1);
+      var crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('الرئيسية', 'Home'), item: location.origin + '/index.html' },
+        { '@type': 'ListItem', position: 2, name: name, item: url }
+      ] };
+      var s2 = document.createElement('script');
+      s2.type = 'application/ld+json';
+      s2.id = 'rx-jsonld-breadcrumb';
+      s2.textContent = JSON.stringify(crumbs);
+      document.head.appendChild(s2);
+    } catch (e) {}
+  }
+
   function mountBackInStock(product) {
     if (document.getElementById('rx-back-in-stock')) return;
     var host = document.getElementById('productContainer');
@@ -664,9 +797,12 @@
       '<input type="email" id="rx-bis-email" placeholder="' + esc(t('بريدك الإلكتروني', 'Your email')) + '" autocomplete="email">',
       '<button type="button" id="rx-bis-send">' + esc(t('بلغني', 'Notify me')) + '</button>',
       '</div>',
+      '<label class="rx-bis-consent"><input type="checkbox" id="rx-bis-consent"> <span>' + esc(t('أوافق على استقبال إيميل من ROVY STORE أول ما المنتج يرجع، ورسائل عروض مرتبطة بيه. شوف ', 'I agree to get an email from ROVY STORE when this item is back, plus related offer emails. See the ')) + '<a href="privacy.html" style="color:inherit;text-decoration:underline">' + esc(t('سياسة الخصوصية', 'privacy policy')) + '</a>.</span></label>',
       '<p id="rx-bis-msg" style="margin:8px 0 0;font-size:12px"></p>'
     ].join('');
     host.appendChild(box);
+    var bisSess = session();
+    if (bisSess && bisSess.email) { var bisInput0 = document.getElementById('rx-bis-email'); if (bisInput0 && !bisInput0.value) bisInput0.value = bisSess.email; }
     document.getElementById('rx-bis-send').addEventListener('click', function () {
       var input = document.getElementById('rx-bis-email');
       var msg = document.getElementById('rx-bis-msg');
@@ -676,11 +812,17 @@
         msg.textContent = t('اكتب بريد صحيح', 'Enter a valid email');
         return;
       }
+      var consentBox = document.getElementById('rx-bis-consent');
+      if (consentBox && !consentBox.checked) {
+        msg.style.color = '#b3261e';
+        msg.textContent = t('لازم توافق على استقبال الإيميل الأول', 'Please agree to receive the email first');
+        return;
+      }
       var btn = document.getElementById('rx-bis-send');
       btn.disabled = true;
       rest('/rest/v1/stock_alerts', {
         method: 'POST',
-        body: [{ product_id: Number(product.id), email: email, source: 'product_page' }]
+        body: [{ product_id: Number(product.id), email: email, source: 'product_page', consent_marketing: true }]
       }).then(function (r) {
         btn.disabled = false;
         if (r.ok || r.status === 409) {
@@ -789,6 +931,7 @@
   /* ---------- boot ---------- */
   function boot() {
     injectStyles();
+    syncWishlistFromAccount();
     var page = location.pathname.split('/').pop() || 'index.html'; if (page && page.indexOf('.') === -1) page = page + '.html';
     if (page === 'index.html' || page === '') {
       mountWishButton();
