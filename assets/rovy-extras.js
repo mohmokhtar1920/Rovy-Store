@@ -946,7 +946,7 @@
         new MutationObserver(function () { decorateCards(el); }).observe(el, { childList: true });
       });
       var cats = document.getElementById('homeCategories');
-      if (cats) new MutationObserver(function () { setTimeout(function () { renderShop(true); }, 30); }).observe(cats, { childList: true });
+      if (cats) new MutationObserver(function () { setTimeout(function () { renderShop(false); }, 30); }).observe(cats, { childList: true });
       loadShippingPromo();
       var cartItems = document.getElementById('cartItems');
       if (cartItems) new MutationObserver(function () { renderShipHint(); }).observe(cartItems, { childList: true });

@@ -6,3 +6,4 @@ Disallow: /auth.html
 Disallow: /track.html
 
 Sitemap: https://rovy-store.pages.dev/sitemap.xml
+Disallow: /admin/
