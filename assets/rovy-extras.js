@@ -390,7 +390,7 @@
     body.innerHTML = syncNote + list.map(function (p) {
       return [
         '<div class="rx-item">',
-        '<img src="' + esc(imgOf(p)) + '" alt="" loading="lazy">',
+        '<img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '" loading="lazy">',
         '<div class="rx-item-main">',
         '<p class="rx-item-title">' + esc(nameOf(p)) + '</p>',
         '<p class="rx-item-price">' + esc(money(p.price)) + '</p>',
@@ -491,7 +491,7 @@
         return live ? snapshot(live) : s;
       });
       var head = merged.map(function (p) {
-        return '<th><img src="' + esc(imgOf(p)) + '" alt=""><div style="margin-top:8px;font-weight:700;color:#171717">' + esc(nameOf(p)) + '</div></th>';
+        return '<th><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><div style="margin-top:8px;font-weight:700;color:#171717">' + esc(nameOf(p)) + '</div></th>';
       }).join('');
       var row = function (label, fn) {
         return '<tr><th>' + esc(label) + '</th>' + merged.map(function (p) { return '<td>' + fn(p) + '</td>'; }).join('') + '</tr>';
@@ -592,7 +592,7 @@
     html += '<div class="products-grid">' + (list.length
       ? list.map(function (p) {
           if (card) { try { return card(p); } catch (e) {} }
-          return '<a class="rx-rail-card" href="product.html?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt=""><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
+          return '<a class="rx-rail-card" href="product.html?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
         }).join('')
       : '<p style="grid-column:1/-1;text-align:center;color:#777;padding:24px">' + esc(t('مفيش منتجات مطابقة للفلاتر دي', 'No products match these filters')) + '</p>') + '</div>';
     section.innerHTML = html;
