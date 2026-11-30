@@ -617,7 +617,7 @@ footer p,footer a{line-height:2!important}
         }
 
         function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-        function safeImageURL(value){try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:'';}catch{return '';}}
+        function safeImageURL(value){if(!value)return '';try{const u=new URL(String(value),location.href);return u.protocol==='https:'?u.href:'';}catch{return '';}}
         function loadCartSafely(){try{const value=JSON.parse(localStorage.getItem('rovyCart')||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x==='object'&&Number.isSafeInteger(Number(x.id))&&Number(x.id)>0&&Number.isSafeInteger(Number(x.quantity))&&Number(x.quantity)>0&&Number.isFinite(Number(x.price))&&Number(x.price)>=0):[];}catch{return [];}}
         const PLACEHOLDER_IMG='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='100%' height='100%' fill='#f2f2f2'/></svg>");
         let allProducts = [];

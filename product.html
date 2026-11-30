@@ -363,7 +363,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sb-bkjwfmjxmxgxgaxwrnsh-auth-token' } });
         
         function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-        function safeImageURL(value){try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:'';}catch{return '';}}
+        function safeImageURL(value){if(!value)return '';try{const u=new URL(String(value),location.href);return u.protocol==='https:'?u.href:'';}catch{return '';}}
         function loadCartSafely(){try{const value=JSON.parse(localStorage.getItem('rovyCart')||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x==='object'&&Number.isSafeInteger(Number(x.id))&&Number(x.id)>0&&Number.isSafeInteger(Number(x.quantity))&&Number(x.quantity)>0&&Number.isFinite(Number(x.price))&&Number(x.price)>=0):[];}catch{return [];}}
         let english = localStorage.getItem('rovyLanguage') === 'en';
         let currentProduct = null;
