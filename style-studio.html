@@ -126,10 +126,10 @@ function slotLabel(slot){return ({top:'القطعة الأساسية',bottom:'ا
 function stockFor(p){const vs=variantsByProduct[String(p.id)]||[];return vs.length?vs.reduce((n,v)=>n+Math.max(0,Number(v.stock)||0),0):Math.max(0,Number(p.stock)||0)}
 function variantOptions(p){return (variantsByProduct[String(p.id)]||[]).filter(v=>Number(v.stock)>0)}
 function loadCart(){try{const v=JSON.parse(localStorage.getItem('rovyCart')||'[]');return Array.isArray(v)?v:[]}catch{return []}}
-function deptOf(p){const c=String(p.category||'').trim().toLowerCase();if(c==='kids'||c==='children'||c==='child')return 'kids';if(c==='women'||c==='woman')return 'women';if(c==='men'||c==='man')return 'men';const t=((p.category||'')+' '+(p.name||'')+' '+(p.name_en||'')).toLowerCase();if(/kids?\b|child|boys?\b|girls?\b|baby|أطفال|اطفال|طفل|اولادي|أولادي|ولادي|بناتي|أطفالي/.test(t))return 'kids';if(/\bwomen\b|\bwoman\b|\bfemale\b|\bladies\b|حريمي|نسائي|نسائية|حريمى/.test(t))return 'women';if(/\bmen\b|\bman\b|\bmale\b|رجالي|رجالى|رجال/.test(t))return 'men';return 'unisex'}
+function deptOf(p){const c=String(p.category||'').trim().toLowerCase();if(!c)return null;if(/(^|[^a-z])(kids?|children|child|boys?|girls?)([^a-z]|$)|أطفال|اطفال|طفل/.test(c))return 'kids';if(/(^|[^a-z])(women|woman|womens|ladies|female)([^a-z]|$)|حريمي|حريمى|نسائي|نسائية/.test(c))return 'women';if(/(^|[^a-z])(men|man|mens|male)([^a-z]|$)|رجالي|رجالى/.test(c))return 'men';return null}
 function currentDept(){return document.getElementById('department').value}
 function setDept(d){document.getElementById('department').value=d;document.querySelectorAll('.dept-btn').forEach(b=>{const on=b.dataset.dept===d;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)})}
-function inDept(p){const d=deptOf(p),cur=currentDept();return d===cur||(d==='unisex'&&cur!=='kids')}
+function inDept(p){return deptOf(p)===currentDept()}
 function deptName(d){return ({women:'حريمي',men:'رجالي',kids:'أطفالي'})[d]||''}
 function inferSlot(p){const s=((p.category||'')+' '+(p.name||'')+' '+(p.name_en||'')+' '+(p.description||'')+' '+(p.description_en||'')).toLowerCase();if(/shoe|sneaker|boot|heel|حذاء|كوتشي|جزمة/.test(s))return 'shoes';if(/bag|watch|accessor|necklace|bracelet|حقيبة|شنطة|ساعة|إكسسوار/.test(s))return 'accessory';if(/pant|jean|skirt|short|trouser|بنطلون|تنورة|شورت/.test(s))return 'bottom';return 'top'}
 
@@ -140,7 +140,7 @@ async function runStylist(){
  const selectedBudget=Number(document.getElementById('stylistBudget').value)||0;
   const promptBudget=extractPromptBudget(prompt);
   const budget=selectedBudget&&promptBudget?Math.min(selectedBudget,promptBudget):(selectedBudget||promptBudget);
-  lastStylistBudget=budget;if(!products.some(inDept)){document.getElementById('stylistResults').hidden=false;document.getElementById('stylistResults').innerHTML='<div class="ai-message"><strong>مفيش قطع متاحة في قسم '+deptName(currentDept())+' حاليًا.</strong><br>اختار قسم تاني أو راجعنا قريبًا.</div>';return}
+  lastStylistBudget=budget;if(!products.some(p=>inDept(p)&&stockFor(p)>0)){document.getElementById('stylistResults').hidden=false;document.getElementById('stylistResults').innerHTML='<div class="ai-message"><strong>مفيش قطع متاحة في قسم '+deptName(currentDept())+' حاليًا.</strong><br>اختار قسم تاني أو راجعنا قريبًا.</div>';return}
  const results=document.getElementById('stylistResults');
  const button=document.getElementById('runStylist');
  if(prompt.length<8){toast('احكيلنا تفاصيل أكتر عن اللوك اللي في بالك.');document.getElementById('stylistPrompt').focus();return}
@@ -148,7 +148,7 @@ async function runStylist(){
  button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> بنفكر في أنسب تنسيق...';
  results.hidden=false;results.innerHTML='<div class="ai-message">الستايلست بيراجع القطع المتاحة وبيجهزلك اقتراحات مناسبة ✨</div>';
  try{
-  const {data,error}=await db.functions.invoke('rovy-ai-stylist',{body:{prompt:'القسم: '+deptName(currentDept())+' فقط. '+prompt,occasion,mood,budget}});
+  const {data,error}=await db.functions.invoke('rovy-ai-stylist',{body:{prompt,occasion,mood,budget,department:currentDept()}});
   if(error)throw error;
   if(!data||!Array.isArray(data.looks))throw new Error('تعذر قراءة اقتراحات الستايلست.');
   renderStylistLooks(data);
@@ -170,6 +170,7 @@ function renderStylistLooks(data){
   for(const p of chosen){const slot=inferSlot(p);if(used.has(slot)||stockFor(p)<=0)continue;const vars=variantOptions(p);const hasVariants=(variantsByProduct[String(p.id)]||[]).length>0;if(hasVariants&&!vars.length)continue;const price=Number(p.price)||0;if(budget&&total+price>budget)continue;used.add(slot);total+=price;unique.push(p)}
   return {...item,_products:unique,_total:total,_index:index};
  }).filter(x=>x._products.length);
+ if(!looks.length&&!(data.looks||[]).length&&data.intro){results.innerHTML='<div class="ai-message"><strong>'+safeText(data.intro)+'</strong></div>';return}
  if(!looks.length){
   results.innerHTML='<div class="ai-message"><strong>لسه المخزون مش مساعدنا نكوّن إطلالة كاملة.</strong><br>المنتجات المتاحة حاليًا محدودة أو مش مناسبة لاختياراتك. جرّب تغيّر الميزانية أو راجعنا قريبًا مع إضافة قطع جديدة.</div>';
   return;
@@ -214,7 +215,17 @@ function lookItems(){return Object.entries(look).map(([slot,p])=>({slot,id:Numbe
 function persistLook(){try{const list=JSON.parse(localStorage.getItem('rovySavedLooks')||'[]');return Array.isArray(list)?list:[]}catch{return []}}
 function saveCurrentLook(){const items=lookItems();if(!items.length)return;const saved=persistLook();saved.unshift({id:Date.now(),name:document.getElementById('style').value+' · '+document.getElementById('occasion').selectedOptions[0].text,items,createdAt:new Date().toISOString()});localStorage.setItem('rovySavedLooks',JSON.stringify(saved.slice(0,12)));renderSaved();toast('اتحفظت إطلالتك على جهازك.')}
 function renderSaved(){const box=document.getElementById('savedList'),saved=persistLook();if(!saved.length){box.innerHTML='<span class="products-count">لسه مفيش إطلالات محفوظة</span>';return}box.innerHTML=saved.map((x,i)=>'<button class="saved-look" data-index="'+i+'"><i class="fa-regular fa-bookmark"></i> '+safeText(x.name||'إطلالة '+(i+1))+'</button>').join('');box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>restoreLook(saved[Number(b.dataset.index)])))}
-function restoreLook(saved){look={};(saved.items||[]).forEach(item=>{const p=products.find(x=>Number(x.id)===Number(item.id));if(!p||!inDept(p))return;const v=item.variantId?(variantsByProduct[String(p.id)]||[]).find(x=>Number(x.id)===Number(item.variantId)&&Number(x.stock)>0):null;if(item.variantId&&!v)return;look[item.slot]={...p,variantId:v?Number(v.id):null,size:v?.size||'',color:v?.color||'',cartItemId:Number(p.id)+'-'+(v?Number(v.id):'no-variant')}});renderLook();toast('رجعنا إطلالتك المحفوظة.')}
+function applyLookItems(items){
+ const found=items.map(it=>({it,p:products.find(x=>Number(x.id)===Number(it.id))})).filter(x=>x.p);
+ let skipped=items.length-found.length;
+ const depts=[...new Set(found.map(x=>deptOf(x.p)).filter(Boolean))];
+ let target=currentDept();if(depts.length&&!depts.includes(target))target=depts[0];
+ if(target!==currentDept()){setDept(target);try{localStorage.setItem('rovyStudioDept',target)}catch{}renderProducts()}
+ look={};
+ found.forEach(({it:item,p})=>{if(deptOf(p)!==target){skipped++;return}const v=item.variantId?(variantsByProduct[String(p.id)]||[]).find(x=>Number(x.id)===Number(item.variantId)&&Number(x.stock)>0):null;if(item.variantId&&!v){skipped++;return}if(!['top','bottom','shoes','accessory'].includes(item.slot)){skipped++;return}look[item.slot]={...p,variantId:v?Number(v.id):null,size:v?.size||'',color:v?.color||'',cartItemId:Number(p.id)+'-'+(v?Number(v.id):'no-variant')}});
+ renderLook();return {loaded:Object.keys(look).length,skipped,dept:target};
+}
+function restoreLook(saved){const r=applyLookItems(saved.items||[]);toast(r.loaded?('رجعنا إطلالتك المحفوظة (قسم '+deptName(r.dept)+')'+(r.skipped?' — '+r.skipped+' قطعة مش متاحة أو من قسم تاني اتشالت.':'.')):'القطع المحفوظة دي مش متاحة حاليًا.')}
 function shareCurrentLook(){const payload=lookItems();if(!payload.length)return;const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const url=location.origin+location.pathname+'?look='+encoded;const text='شوف الإطلالة اللي نسقتها من ROVY STYLE STUDIO ✨';if(navigator.share){navigator.share({title:'ROVY STYLE STUDIO',text,url}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast('نسخنا رابط الإطلالة — ابعته لأصحابك!')).catch(()=>toast('تعذر نسخ الرابط على المتصفح ده.'))}else{rovyPrompt('انسخ رابط الإطلالة وشاركه مع أصحابك.',{title:'مشاركة إطلالتك',inputValue:url,okText:'تم'}).then(()=>{})}}
 async function addLookToCart(){
  const entries=Object.values(look);if(!entries.length)return;
@@ -232,7 +243,7 @@ async function addLookToCart(){
 }
 async function loadSharedLook(){
  const raw=new URLSearchParams(location.search).get('look');if(!raw)return;
- try{const norm=raw.replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(norm))));if(!Array.isArray(payload))return;look={};payload.forEach(item=>{const p=products.find(x=>Number(x.id)===Number(item.id));if(!p||!inDept(p))return;const v=item.variantId?(variantsByProduct[String(p.id)]||[]).find(x=>Number(x.id)===Number(item.variantId)&&Number(x.stock)>0):null;if(item.variantId&&!v)return;look[item.slot]={...p,variantId:v?Number(v.id):null,size:v?.size||'',color:v?.color||'',cartItemId:Number(p.id)+'-'+(v?Number(v.id):'no-variant')}});renderLook();if(Object.keys(look).length)toast('الإطلالة اللي اتبعتتلك جاهزة — تقدر تعدلها أو تضيفها للسلة.')}catch(e){console.warn('Invalid shared look',e)}
+ try{const norm=raw.replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(norm))));if(!Array.isArray(payload))return;const r=applyLookItems(payload);if(r.loaded)toast('الإطلالة اللي اتبعتتلك جاهزة (قسم '+deptName(r.dept)+')'+(r.skipped?' — '+r.skipped+' قطعة مش متاحة أو من قسم تاني اتشالت.':' — تقدر تعدلها أو تضيفها للسلة.'));else toast('القطع في الإطلالة دي مش متاحة حاليًا.')}catch(e){console.warn('Invalid shared look',e)}
 }
 async function init(){
  cart=loadCart();renderSaved();setDept('women');try{const d=localStorage.getItem('rovyStudioDept');if(['women','men','kids'].includes(d))setDept(d);const qd=new URLSearchParams(location.search).get('dept');if(['women','men','kids'].includes(qd))setDept(qd)}catch{}

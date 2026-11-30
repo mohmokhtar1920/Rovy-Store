@@ -23,6 +23,20 @@ function inferSlot(p: Record<string, unknown>): string {
   return "top";
 }
 
+type Department = "women" | "men" | "kids";
+const DEPARTMENT_LABELS: Record<Department, string> = { women: "حريمي (womenswear)", men: "رجالي (menswear)", kids: "أطفالي (childrenswear)" };
+
+// Explicit classification only: the product's own category label must name the department.
+// Anything else (Sports, Accessories, empty) is unclassified and never offered in any department.
+function departmentOf(p: Record<string, unknown>): Department | null {
+  const c = String(p.category ?? "").trim().toLowerCase();
+  if (!c) return null;
+  if (/(^|[^a-z])(kids?|children|child|boys?|girls?)([^a-z]|$)|أطفال|اطفال|طفل/.test(c)) return "kids";
+  if (/(^|[^a-z])(women|woman|womens|ladies|female)([^a-z]|$)|حريمي|حريمى|نسائي|نسائية/.test(c)) return "women";
+  if (/(^|[^a-z])(men|man|mens|male)([^a-z]|$)|رجالي|رجالى/.test(c)) return "men";
+  return null;
+}
+
 function getSupabaseSecretKey(): string | null {
   try {
     const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
@@ -122,6 +136,8 @@ Deno.serve(async (req: Request) => {
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   const occasion = typeof body.occasion === "string" ? body.occasion : "everyday";
+  const department = typeof body.department === "string" ? body.department : "";
+  if (department !== "women" && department !== "men" && department !== "kids") return json({ error: "اختار القسم (حريمي أو رجالي أو أطفالي) الأول." }, 400);
   const mood = typeof body.mood === "string" ? body.mood : "casual";
   const selectedBudget = Number(body.budget) || 0;
   const normalizedPrompt = prompt.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
@@ -150,7 +166,7 @@ Deno.serve(async (req: Request) => {
     list.push(variant);
     variantsByProduct.set(key, list);
   }
-  const catalog = products.filter(p => {
+  const catalog = products.filter(p => departmentOf(p) === department).filter(p => {
     const list = variantsByProduct.get(String(p.id));
     return list ? list.some(v => Number(v.stock) > 0) : Number(p.stock) > 0;
   }).map(p => ({
@@ -159,6 +175,7 @@ Deno.serve(async (req: Request) => {
     english_name: p.name_en,
     description: p.description,
     category: p.category,
+    department,
     price_egp: Number(p.price) || 0,
     slot: inferSlot(p),
     image_url: p.image_url,
@@ -169,7 +186,7 @@ Deno.serve(async (req: Request) => {
       ? (variantsByProduct.get(String(p.id)) || []).reduce((n, v) => n + (Number(v.stock) || 0), 0)
       : Number(p.stock) || 0,
   }));
-  if (!catalog.length) return json({ intro: "مفيش منتجات متاحة حاليًا نقدر ننسق منها.", looks: [], tips: "تابعنا قريبًا مع وصول منتجات جديدة." });
+  if (!catalog.length) return json({ intro: `مفيش قطع متاحة حاليًا في قسم ${department === "women" ? "حريمي" : department === "men" ? "رجالي" : "أطفالي"}. جرّب قسم تاني أو راجعنا قريبًا.`, looks: [], tips: "", department });
 
   const schema = {
     type: "object",
@@ -200,6 +217,7 @@ Deno.serve(async (req: Request) => {
     "Create up to three genuinely different outfit suggestions. Each look should use at most one product from each slot (top, bottom, shoes, accessory), and no duplicate slot within a look.",
     "Only choose products whose available stock is positive. Respect the requested budget for the SUM of each look; if the catalog cannot satisfy it, return the best valid partial suggestion and explain the missing categories in the summary.",
     "Use the customer's description, occasion and style preference. Explain why each suggestion fits. Do not claim that unavailable categories are covered.",
+    `The customer is shopping ONLY the ${DEPARTMENT_LABELS[department as Department]} department and the supplied catalog contains only that department. Never mention, suggest or compare items from any other department (women, men, kids). If the request asks for another department, say briefly that you can only style within the selected department.`,
     "product_ids must contain exact string IDs from the supplied catalog. Do not add any products outside it.",
     "If only one item is suitable, return a single partial look and clearly say it is not a complete outfit.",
   ].join(" ");
@@ -214,6 +232,7 @@ Deno.serve(async (req: Request) => {
           customer_request: prompt,
           occasion,
           style: mood,
+          department,
           max_budget_egp: budget || "open",
           live_catalog: catalog,
         }),
@@ -282,6 +301,7 @@ Deno.serve(async (req: Request) => {
     looks: cleanLooks,
     tips: String(recommendation.tips || "").slice(0, 400),
     budget_limit_egp: budget || null,
+    department,
     catalog_checked_at: new Date().toISOString(),
   });
 });
