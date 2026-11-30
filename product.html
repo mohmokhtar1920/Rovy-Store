@@ -470,6 +470,19 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             const images = imageList.filter(Boolean).map(value => {
                 try { return new URL(value, location.origin).href; } catch (_) { return ''; }
             }).filter(Boolean);
+            const setRobots = value => {
+                let r = document.querySelector('meta[name="robots"]');
+                if (!r) { r = document.createElement('meta'); r.setAttribute('name','robots'); document.head.appendChild(r); }
+                r.setAttribute('content', value);
+            };
+            const isTestProduct = /تجريبي|\btest\b|\bdemo\b/i.test(String(product.name || '') + ' ' + String(product.name_en || ''));
+            if (isTestProduct) {
+                setRobots('noindex,nofollow');
+                const old = document.getElementById('rovy-product-jsonld');
+                if (old) old.remove();
+                return;
+            }
+            setRobots('index,follow,max-image-preview:large');
             const canonicalUrl = 'https://rovy-store.pages.dev/product.html?id=' + encodeURIComponent(String(product.id));
             const setMeta = (selector, value, attr='content') => {
                 let node = document.querySelector(selector);
