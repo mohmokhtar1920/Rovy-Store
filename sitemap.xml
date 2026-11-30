@@ -8,4 +8,5 @@
  <url><loc>https://rovy-store.pages.dev/return-policy</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
  <url><loc>https://rovy-store.pages.dev/size-guide</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
  <url><loc>https://rovy-store.pages.dev/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+ <url><loc>https://rovy-store.pages.dev/style-studio.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
