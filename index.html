@@ -914,7 +914,10 @@ footer p,footer a{line-height:2!important}
                 const img=document.createElement('img');img.src=image;img.alt=String(item.name||'منتج');img.loading='lazy';
                 const info=document.createElement('div');info.className='cart-item-info';
                 const title=document.createElement('h4');title.textContent=name;
-                const unit=document.createElement('p');unit.textContent=price.toLocaleString('en-US')+(english?' EGP':' جنيه')+(english?' / item':' / القطعة');
+                const unit=document.createElement('p');
+                const unitNow=document.createElement('span');unitNow.textContent=price.toLocaleString('en-US')+(english?' EGP':' جنيه')+(english?' / item':' / القطعة');unit.append(unitNow);
+                const cmpCart=Number(item.compare_at_price);
+                if(Number.isFinite(cmpCart)&&cmpCart>price){const oldEl=document.createElement('del');oldEl.style.cssText='color:#9b8e81;font-size:11px;margin-inline-start:6px';oldEl.textContent=cmpCart.toLocaleString('en-US')+(english?' EGP':' جنيه');unit.append(oldEl);}
                 info.append(title,unit);
                 if(variant){const v=document.createElement('div');v.className='cart-item-variant';v.textContent=variant;info.append(v);}
                 const controls=document.createElement('div');controls.className='cart-item-controls';
@@ -1044,7 +1047,6 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(ar&&e.closest('.category,[class*=category]')&&cat[t]) set(e,cat[t]);
    if(t.includes('[TEST]')||t.includes('[تجريبي]')) set(e,clean(t));
   });
-  document.querySelectorAll('[class*=discount],[class*=badge],[class*=old],del,s').forEach(e=>{ if(!e.closest('.cart-sidebar')&&(/خصم|SAVE/i.test(e.textContent)||e.tagName=='DEL'||e.tagName=='S'||/old/.test(e.className))&&/(%|جنيه|EGP)/.test(e.textContent))e.style.display='none'});
   document.querySelectorAll('#styleStudioPromo div').forEach(e=>{ if(!e.children.length&&e.textContent.trim()==='ROVY STYLE STUDIO') e.style.display='none' });
   document.querySelectorAll('a.rovy-edit-card[href="style-studio.html"]').forEach(a=>{
    a.setAttribute('href','#bestSellers');

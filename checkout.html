@@ -454,6 +454,14 @@ header{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom
             const priceElement = document.createElement('div');
             priceElement.style.fontWeight = 'bold';
             priceElement.textContent = formatPrice(price * quantity) + (english?' EGP':' ج');
+            const cmpLine = Number(item.compare_at_price);
+            if (Number.isFinite(cmpLine) && cmpLine > Number(price)) {
+                const oldLine = document.createElement('div');
+                oldLine.className = 'old-price';
+                oldLine.style.fontSize = '12px';
+                oldLine.textContent = formatPrice(cmpLine * quantity) + (english?' EGP':' ج');
+                priceElement.appendChild(oldLine);
+            }
 
             itemElement.append(infoElement, priceElement);
             itemsContainer.appendChild(itemElement);
