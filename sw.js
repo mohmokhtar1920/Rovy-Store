@@ -3,7 +3,7 @@
    - Same-origin static assets: stale-while-revalidate
    - Cross-origin (Supabase, fonts, CDN, Unsplash, WhatsApp): network only, never cached
    Bump CACHE_VERSION whenever HTML/JS/CSS change so old caches are dropped. */
-const CACHE_VERSION = 'rovy-pwa-v4';
+const CACHE_VERSION = 'rovy-pwa-v5';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,6 +23,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Never handle the dashboard: it has its own scope and must not be cached by the store worker.
+  if (url.pathname === '/admin' || url.pathname.indexOf('/admin/') === 0) return;
 
   // Only handle same-origin requests; let everything else hit the network directly.
   if (url.origin !== self.location.origin) return;
