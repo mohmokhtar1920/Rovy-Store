@@ -64,7 +64,9 @@
         .add-review-form h3 { margin-bottom: 15px; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; background:#fff; }
+        .review-reply { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #faf6ef; border: 1px solid #ecdfc9; }
+        .review-reply strong { display:block; margin-bottom:4px; color:#76502d; font-size:13px; }
         .rating-stars { display: flex; gap: 5px; font-size: 24px; color: #ddd; cursor: pointer; margin-bottom: 10px; }
         .rating-stars .star.selected { color: #ffc107; }
         .btn-review { background: #171717; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
@@ -241,23 +243,24 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             <p id="reviewEligibilityNotice" style="margin:0 0 14px;color:#76502d;line-height:1.8">يمكنك تقييم المنتج بعد استلام طلب يحتوي عليه.</p>
             <form id="addReviewForm" style="display:none">
                 <div class="form-group">
+                    <label for="reviewOrderSelect">الطلب</label>
+                    <select id="reviewOrderSelect" required></select>
+                </div>
+                <div class="form-group">
                     <label>تقييمك بالنجوم</label>
-                    <div class="rating-stars" id="starRatingInput">
-                        <i class="far fa-star" data-val="1"></i>
-                        <i class="far fa-star" data-val="2"></i>
-                        <i class="far fa-star" data-val="3"></i>
-                        <i class="far fa-star" data-val="4"></i>
-                        <i class="far fa-star" data-val="5"></i>
+                    <div class="rating-stars" id="starRatingInput" role="radiogroup" aria-label="تقييمك بالنجوم">
+                        <i class="far fa-star" data-val="1" role="radio" aria-label="نجمة 1"></i>
+                        <i class="far fa-star" data-val="2" role="radio" aria-label="نجمة 2"></i>
+                        <i class="far fa-star" data-val="3" role="radio" aria-label="نجمة 3"></i>
+                        <i class="far fa-star" data-val="4" role="radio" aria-label="نجمة 4"></i>
+                        <i class="far fa-star" data-val="5" role="radio" aria-label="نجمة 5"></i>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>اسمك</label>
-                    <input type="text" id="reviewerName" required maxlength="80" autocomplete="name" placeholder="اكتب اسمك هنا">
+                    <label for="reviewComment">رأيك في المنتج</label>
+                    <textarea id="reviewComment" rows="3" maxlength="1000" placeholder="إيه رأيك في الخامة والمقاس؟"></textarea>
                 </div>
-                <div class="form-group">
-                    <label>رأيك في المنتج</label>
-                    <textarea id="reviewComment" rows="3" maxlength="1200" placeholder="إيه رأيك في الخامة والمقاس؟"></textarea>
-                </div>
+                <p class="review-privacy-note" style="margin:0 0 12px;font-size:13px;color:#777;line-height:1.8">تقييمك بيراجع قبل ما يظهر على الصفحة، واسمك هيظهر بالاسم الأول والحرف الأول بس.</p>
                 <button type="submit" class="btn-review">إرسال التقييم</button>
             </form>
         </div>
@@ -339,10 +342,11 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             document.querySelector('.reviews-title').textContent=english?'Reviews & Ratings':'التقييمات والمراجعات';
             document.querySelector('.add-review-form h3').textContent=english?'Write a Review':'أضف تقييمك';
             const labels=document.querySelectorAll('#addReviewForm label');
-            if(labels[0])labels[0].textContent=english?'Your Rating':'تقييمك بالنجوم';
-            if(labels[1])labels[1].textContent=english?'Your Name':'اسمك';
+            if(labels[0])labels[0].textContent=english?'Order':'الطلب';
+            if(labels[1])labels[1].textContent=english?'Your Rating':'تقييمك بالنجوم';
             if(labels[2])labels[2].textContent=english?'Your Review':'رأيك في المنتج';
-            document.getElementById('reviewerName').placeholder=english?'Enter your name':'اكتب اسمك هنا';
+            const privacyNote=document.querySelector('.review-privacy-note');
+            if(privacyNote)privacyNote.textContent=english?'Your review is checked before it appears, and only your first name and initial are shown.':'تقييمك بيراجع قبل ما يظهر على الصفحة، واسمك هيظهر بالاسم الأول والحرف الأول بس.';
             document.getElementById('reviewComment').placeholder=english?'What do you think about the quality and fit?':'إيه رأيك في الخامة والمقاس؟';
             document.querySelector('.btn-review').textContent=english?'Submit Review':'إرسال التقييم';
             const related=document.querySelector('#relatedSection .reviews-title');
@@ -651,54 +655,83 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             window.location.href='checkout.html';
         }
 
+        function reviewStars(rating){
+            let html='';
+            for(let i=1;i<=5;i++){ html += `<i class="${i<=rating?'fas':'far'} fa-star" style="color:${i<=rating?'#ffc107':'#ddd'}; font-size:12px;" aria-hidden="true"></i>`; }
+            return html;
+        }
+
+        function applyAggregateRating(ratingValue, reviewCount){
+            const value=Number(ratingValue), count=Number(reviewCount);
+            const stats=(Number.isFinite(value)&&value>0&&Number.isFinite(count)&&count>0)?{ratingValue:value,reviewCount:count}:null;
+            window.rovyReviewStats=stats;
+            let tries=0;
+            const patch=function(){
+                const el=document.getElementById('rx-jsonld-product');
+                if(!el){ if(tries++<24) setTimeout(patch,150); return; }
+                try{
+                    const ld=JSON.parse(el.textContent||'{}');
+                    if(stats){ ld.aggregateRating={'@type':'AggregateRating',ratingValue:stats.ratingValue,reviewCount:stats.reviewCount,bestRating:5,worstRating:1}; }
+                    else { delete ld.aggregateRating; }
+                    el.textContent=JSON.stringify(ld);
+                }catch(e){}
+            };
+            patch();
+        }
+
         async function loadReviews() {
-            const { data } = await supabaseClient.from('reviews_public').select('*').eq('product_id', productId).order('created_at', { ascending: false });
             const reviewsSection = document.getElementById('reviewsSection');
             const reviewsList = document.getElementById('reviewsList');
             const avgRatingText = document.getElementById('avgRatingText');
             const avgStars = document.getElementById('avgStars');
             const reviewCount = document.getElementById('reviewCount');
-
             reviewsSection.style.display = 'block';
+            let data = [];
+            try {
+                const result = await supabaseClient.from('reviews_public').select('*').eq('product_id', Number(productId)).order('created_at', { ascending: false });
+                if (result.error) throw result.error;
+                data = result.data || [];
+            } catch (error) {
+                reviewsList.innerHTML = `<p style="color:#888;">${english ? 'Reviews are unavailable right now. Refresh and try again.' : 'تعذر تحميل التقييمات الآن. حدّث الصفحة وحاول تاني.'}</p>`;
+                avgRatingText.innerText = '0';
+                avgStars.innerHTML = '';
+                reviewCount.innerText = english ? '(0 reviews)' : '(0 مراجعة)';
+                applyAggregateRating(0, 0);
+                return;
+            }
 
-            if (data && data.length > 0) {
+            if (data.length > 0) {
                 let totalRating = 0;
-                reviewsList.innerHTML = '';
-                
-                data.forEach(review => {
-                    totalRating += review.rating;
-                    let starsHtml = '';
-                    for(let i=1; i<=5; i++) {
-                        starsHtml += `<i class="${i <= review.rating ? 'fas' : 'far'} fa-star" style="color:${i <= review.rating ? '#ffc107' : '#ddd'}; font-size:12px;"></i>`;
-                    }
-
-                    reviewsList.innerHTML += `
+                reviewsList.innerHTML = data.map(review => {
+                    totalRating += Number(review.rating) || 0;
+                    const reply = review.admin_reply
+                        ? `<div class="review-reply"><strong>${english ? 'Store reply' : 'رد المتجر'}</strong><p style="margin:0;color:#5a4a33;">${escapeHTML(review.admin_reply)}</p></div>`
+                        : '';
+                    return `
                         <div class="review-card">
                             <div class="review-top">
-                                <span class="reviewer-name">${escapeHTML(review.customer_name||'عميل')} ${review.verified_purchase?'<span style="display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:12px;background:#eaf7ef;color:#187a43;font-size:11px;font-weight:800">مشتري موثّق</span>':''}</span>
-                                <span class="review-date">${new Date(review.created_at).toLocaleDateString('ar-EG')}</span>
+                                <span class="reviewer-name">${escapeHTML(review.customer_name || (english ? 'Customer' : 'عميل'))}<span style="display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:12px;background:#eaf7ef;color:#187a43;font-size:11px;font-weight:800">${english ? 'Verified buyer' : 'مشتري موثّق'}</span></span>
+                                <span class="review-date">${new Date(review.created_at).toLocaleDateString(english ? 'en-GB' : 'ar-EG')}</span>
                             </div>
-                            <div style="margin-bottom: 8px;">${starsHtml}</div>
-                            <p class="review-comment">${escapeHTML(review.comment || 'لا يوجد تعليق')}</p>
-                        </div>
-                    `;
-                });
+                            <div style="margin-bottom: 8px;">${reviewStars(Number(review.rating) || 0)}</div>
+                            <p class="review-comment">${escapeHTML(review.comment || (english ? 'No written review.' : 'بدون تعليق'))}</p>
+                            ${reply}
+                        </div>`;
+                }).join('');
 
                 const avg = (totalRating / data.length).toFixed(1);
                 avgRatingText.innerText = avg;
-                reviewCount.innerText = `(${data.length} مراجعة)`;
-                
+                reviewCount.innerText = english ? `(${data.length} review${data.length === 1 ? '' : 's'})` : `(${data.length} مراجعة)`;
                 let avgStarsHtml = '';
-                for(let i=1; i<=5; i++) {
-                    avgStarsHtml += `<i class="${i <= Math.round(avg) ? 'fas' : 'far'} fa-star"></i>`;
-                }
+                for (let i = 1; i <= 5; i++) avgStarsHtml += `<i class="${i <= Math.round(avg) ? 'fas' : 'far'} fa-star" aria-hidden="true"></i>`;
                 avgStars.innerHTML = avgStarsHtml;
-
+                applyAggregateRating(Number(avg), data.length);
             } else {
                 avgRatingText.innerText = "0";
-                avgStars.innerHTML = `<i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>`;
-                reviewCount.innerText = `(0 مراجعة)`;
+                avgStars.innerHTML = `<i class="far fa-star" aria-hidden="true"></i><i class="far fa-star" aria-hidden="true"></i><i class="far fa-star" aria-hidden="true"></i><i class="far fa-star" aria-hidden="true"></i><i class="far fa-star" aria-hidden="true"></i>`;
+                reviewCount.innerText = english ? '(0 reviews)' : '(0 مراجعة)';
                 reviewsList.innerHTML = `<p style="color:#888;">${english ? 'There are no reviews for this product yet. Be the first to review it!' : 'لا توجد مراجعات لهذا المنتج حتى الآن. كن أول من يقيّمه!'}</p>`;
+                applyAggregateRating(0, 0);
             }
         }
 
@@ -706,11 +739,9 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             star.addEventListener('click', function() {
                 selectedRating = parseInt(this.getAttribute('data-val'));
                 document.querySelectorAll('#starRatingInput i').forEach(s => {
-                    if (parseInt(s.getAttribute('data-val')) <= selectedRating) {
-                        s.classList.remove('far'); s.classList.add('fas', 'selected');
-                    } else {
-                        s.classList.remove('fas', 'selected'); s.classList.add('far');
-                    }
+                    const on = parseInt(s.getAttribute('data-val')) <= selectedRating;
+                    s.classList.toggle('far', !on); s.classList.toggle('fas', on); s.classList.toggle('selected', on);
+                    s.setAttribute('aria-checked', String(parseInt(s.getAttribute('data-val')) === selectedRating));
                 });
             });
         });
@@ -719,61 +750,75 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             e.preventDefault();
             if (selectedRating === 0) { showToast("اختار عدد النجوم قبل إرسال تقييمك.", "info", "التقييم"); return; }
 
-            const name = document.getElementById('reviewerName').value.trim();
             const comment = document.getElementById('reviewComment').value.trim();
-            if(name.length<2||name.length>80||comment.length>1200){showToast('الاسم يجب أن يكون من حرفين إلى 80 حرفاً، والتعليق حتى 1200 حرف.','info','راجع بيانات التقييم');return;}
-            const reviewButton=e.target.querySelector('button[type="submit"]');reviewButton.disabled=true;
-            let error=null;
-            try{
-                const {data:authData,error:authError}=await supabaseClient.auth.getUser();
-                if(authError)throw authError;
-                if(!authData?.user)throw new Error('سجّل الدخول أولاً لتقييم المنتج.');
-                const {data:eligible,error:eligibilityError}=await supabaseClient.rpc('customer_can_review_product',{p_product_id:Number(productId)});
-                if(eligibilityError)throw eligibilityError;
-                if(eligible!==true)throw new Error('التقييم متاح للعملاء الذين استلموا هذا المنتج فقط، ويمكن إرسال تقييم واحد لكل منتج.');
-                const result=await supabaseClient.from('reviews').insert([{product_id:Number(productId),customer_user_id:authData.user.id,customer_name:name,rating:selectedRating,comment:comment||null}]);
-                error=result.error;
-            }catch(err){error=err;}
-            if(error){
-                showToast("تعذر إرسال تقييمك الآن. حاول مرة أخرى بعد قليل.", "error", "لم يتم إرسال التقييم");
+            const orderId = Number(document.getElementById('reviewOrderSelect').value);
+            if (!Number.isSafeInteger(orderId) || orderId <= 0) { showToast('اختار الطلب اللي اشتريت منه المنتج.', 'info', 'راجع بيانات التقييم'); return; }
+            if (comment.length > 1000) { showToast('التعليق أطول من 1000 حرف.', 'info', 'راجع بيانات التقييم'); return; }
+
+            const reviewButton = e.target.querySelector('button[type="submit"]');
+            reviewButton.disabled = true;
+            let error = null;
+            try {
+                const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+                if (authError) throw authError;
+                if (!authData?.user) throw new Error('سجّل الدخول أولاً لتقييم المنتج.');
+                const result = await supabaseClient.from('reviews').insert([{
+                    product_id: Number(productId),
+                    order_id: orderId,
+                    rating: selectedRating,
+                    comment: comment || null
+                }]);
+                error = result.error;
+            } catch (err) { error = err; }
+
+            if (error) {
+                const msg = String(error.message || '');
+                if (/duplicate key|one_per_product_per_order/i.test(msg)) {
+                    showToast('سبق إنك قيّمت المنتج من الطلب ده.', 'info', 'التقييم مسجل بالفعل');
+                } else if (/REVIEW_ORDER_REQUIRED|row-level security/i.test(msg)) {
+                    showToast('التقييم متاح لطلب مستلم يحتوي على المنتج فقط.', 'error', 'مش مسموح بالتقييم');
+                } else {
+                    showToast("تعذر إرسال تقييمك الآن. حاول مرة أخرى بعد قليل.", "error", "لم يتم إرسال التقييم");
+                }
             } else {
-                showToast("شكراً لمشاركة رأيك معنا.", "success", "تم إرسال تقييمك");
+                showToast("تم إرسال تقييمك، هيظهر على الصفحة بعد مراجعة المتجر.", "success", "تم إرسال تقييمك");
                 e.target.reset();
                 selectedRating = 0;
                 document.querySelectorAll('#starRatingInput i').forEach(s => {
-                    s.classList.remove('fas', 'selected'); s.classList.add('far');
+                    s.classList.remove('fas', 'selected'); s.classList.add('far'); s.removeAttribute('aria-checked');
                 });
-                await loadReviews();
                 await loadReviewEligibility();
             }
-            reviewButton.disabled=false;
+            reviewButton.disabled = false;
         });
 
         async function loadReviewEligibility(){
-            const notice=document.getElementById('reviewEligibilityNotice');
-            const form=document.getElementById('addReviewForm');
-            if(!notice||!form)return;
-            form.style.display='none';
-            notice.textContent='جاري التحقق من أهلية التقييم...';
-            try{
-                const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                if(sessionError)throw sessionError;
-                if(!sessionData?.session){
-                    const next=encodeURIComponent(location.pathname.split('/').pop()+location.search);
-                    notice.innerHTML='لتقييم المنتج، <a href="auth.html?next='+next+'" style="color:#76502d;font-weight:900;text-decoration:underline">سجّل الدخول</a> أولاً. التقييم متاح بعد استلام المنتج.';
+            const notice = document.getElementById('reviewEligibilityNotice');
+            const form = document.getElementById('addReviewForm');
+            const select = document.getElementById('reviewOrderSelect');
+            if (!notice || !form) return;
+            form.style.display = 'none';
+            notice.textContent = english ? 'Checking whether you can review this item...' : 'جاري التحقق من أهلية التقييم...';
+            try {
+                const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (!sessionData?.session) {
+                    const next = encodeURIComponent(location.pathname.split('/').pop() + location.search);
+                    notice.innerHTML = english ? 'To review this item, <a href="auth.html?next=' + next + '" style="color:#76502d;font-weight:900;text-decoration:underline">sign in</a> first. Reviews open after delivery.' : 'لتقييم المنتج، <a href="auth.html?next=' + next + '" style="color:#76502d;font-weight:900;text-decoration:underline">سجّل الدخول</a> أولاً. التقييم متاح بعد استلام المنتج.';
                     return;
                 }
-                const {data:eligible,error}=await supabaseClient.rpc('customer_can_review_product',{p_product_id:Number(productId)});
-                if(error)throw error;
-                if(eligible===true){
-                    notice.textContent='بما إنك استلمت المنتج، تقدر تشاركنا رأيك. هيظهر على التقييم شارة مشتري موثّق.';
-                    form.style.display='block';
-                }else{
-                    notice.textContent='التقييم متاح بعد استلام طلب يحتوي على المنتج. يمكن إرسال تقييم واحد لكل منتج.';
+                const { data: orders, error } = await supabaseClient.rpc('customer_reviewable_orders', { p_product_id: Number(productId) });
+                if (error) throw error;
+                if (Array.isArray(orders) && orders.length) {
+                    select.innerHTML = orders.map(o => `<option value="${Number(o.order_id)}">طلب #${Number(o.order_id)} — ${new Date(o.order_created_at).toLocaleDateString('ar-EG')}</option>`).join('');
+                    notice.textContent = english ? 'You received this item, so you can review it. It appears after the store checks it.' : 'بما إنك استلمت المنتج، تقدر تشاركنا رأيك. التقييم بيظهر بعد مراجعة المتجر.';
+                    form.style.display = 'block';
+                } else {
+                    notice.textContent = english ? 'Reviews open after you receive an order with this item, once per order.' : 'التقييم متاح بعد استلام طلب يحتوي على المنتج، ومرة واحدة لكل طلب.';
                 }
-            }catch(error){
-                console.error('Review eligibility error:',error);
-                notice.textContent='تعذر التحقق من أهلية التقييم الآن. حدّث الصفحة وحاول مرة أخرى.';
+            } catch (error) {
+                console.error('Review eligibility error:', error);
+                notice.textContent = english ? 'Could not check review eligibility right now. Refresh and try again.' : 'تعذر التحقق من أهلية التقييم الآن. حدّث الصفحة وحاول مرة أخرى.';
             }
         }
 

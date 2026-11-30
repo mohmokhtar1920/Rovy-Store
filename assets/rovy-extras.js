@@ -767,6 +767,7 @@
         }
       };
       if (cur.image_url) ld.image = [cur.image_url];
+      try { var rs = window.rovyReviewStats; if (rs && rs.reviewCount > 0 && rs.ratingValue > 0) { ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: rs.ratingValue, reviewCount: rs.reviewCount, bestRating: 5, worstRating: 1 }; } } catch (e) {}
       var s1 = document.createElement('script');
       s1.type = 'application/ld+json';
       s1.id = 'rx-jsonld-product';
