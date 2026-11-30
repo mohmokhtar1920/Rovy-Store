@@ -218,11 +218,13 @@ function renderSaved(){const box=document.getElementById('savedList'),saved=pers
 function applyLookItems(items){
  const found=items.map(it=>({it,p:products.find(x=>Number(x.id)===Number(it.id))})).filter(x=>x.p);
  let skipped=items.length-found.length;
- const depts=[...new Set(found.map(x=>deptOf(x.p)).filter(Boolean))];
- let target=currentDept();if(depts.length&&!depts.includes(target))target=depts[0];
+ const usable=found.filter(x=>stockFor(x.p)>0);skipped+=found.length-usable.length;
+ const tally={};usable.forEach(x=>{const d=deptOf(x.p);if(d)tally[d]=(tally[d]||0)+1});
+ const depts=Object.keys(tally).sort((m,n)=>tally[n]-tally[m]);
+ let target=depts.length?depts[0]:currentDept();
  if(target!==currentDept()){setDept(target);try{localStorage.setItem('rovyStudioDept',target)}catch{}renderProducts()}
  look={};
- found.forEach(({it:item,p})=>{if(deptOf(p)!==target){skipped++;return}const v=item.variantId?(variantsByProduct[String(p.id)]||[]).find(x=>Number(x.id)===Number(item.variantId)&&Number(x.stock)>0):null;if(item.variantId&&!v){skipped++;return}if(!['top','bottom','shoes','accessory'].includes(item.slot)){skipped++;return}look[item.slot]={...p,variantId:v?Number(v.id):null,size:v?.size||'',color:v?.color||'',cartItemId:Number(p.id)+'-'+(v?Number(v.id):'no-variant')}});
+ usable.forEach(({it:item,p})=>{if(deptOf(p)!==target){skipped++;return}const v=item.variantId?(variantsByProduct[String(p.id)]||[]).find(x=>Number(x.id)===Number(item.variantId)&&Number(x.stock)>0):null;if(item.variantId&&!v){skipped++;return}if(!['top','bottom','shoes','accessory'].includes(item.slot)){skipped++;return}look[item.slot]={...p,variantId:v?Number(v.id):null,size:v?.size||'',color:v?.color||'',cartItemId:Number(p.id)+'-'+(v?Number(v.id):'no-variant')}});
  renderLook();return {loaded:Object.keys(look).length,skipped,dept:target};
 }
 function restoreLook(saved){const r=applyLookItems(saved.items||[]);toast(r.loaded?('رجعنا إطلالتك المحفوظة (قسم '+deptName(r.dept)+')'+(r.skipped?' — '+r.skipped+' قطعة مش متاحة أو من قسم تاني اتشالت.':'.')):'القطع المحفوظة دي مش متاحة حاليًا.')}
