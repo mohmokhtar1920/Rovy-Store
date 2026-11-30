@@ -3,7 +3,7 @@
    - Same-origin static assets: stale-while-revalidate
    - Cross-origin (Supabase, fonts, CDN, Unsplash, WhatsApp): network only, never cached
    Bump CACHE_VERSION whenever HTML/JS/CSS change so old caches are dropped. */
-const CACHE_VERSION = 'rovy-pwa-v9';
+const CACHE_VERSION = 'rovy-pwa-v10';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
