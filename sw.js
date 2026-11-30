@@ -1,13 +1,13 @@
 /* ROVY STORE service worker
-   - Navigations: network-first, offline fallback to /offline.html
+   - Navigations: network-first, offline fallback to /pwa-offline.html
    - Same-origin static assets: stale-while-revalidate
    - Cross-origin (Supabase, fonts, CDN, Unsplash, WhatsApp): network only, never cached
    Bump CACHE_VERSION whenever HTML/JS/CSS change so old caches are dropped. */
-const CACHE_VERSION = 'rovy-pwa-v1';
+const CACHE_VERSION = 'rovy-pwa-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.add('/offline.html')).then(() => self.skipWaiting())
+    caches.open(CACHE_VERSION).then((cache) => cache.add('/pwa-offline.html')).then(() => self.skipWaiting())
   );
 });
 
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('/offline.html'))
+          caches.match(req).then((cached) => cached || caches.match('/pwa-offline.html'))
         )
     );
     return;
