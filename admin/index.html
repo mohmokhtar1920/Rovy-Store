@@ -755,7 +755,9 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.add('hidden'),3500);
   }
   function showLogin(message='') {
-    $('appView').classList.add('hidden'); 
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden'); $('loginError').textContent=message;
+  }
   let heroMediaPreviewUrl=null, heroMediaCurrent=null;
   function renderHeroMediaPreview(url,type){
     const box=$('heroMediaPreview');box.replaceChildren();
@@ -879,8 +881,6 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     finally{btn.disabled=false;}
   });
 
-  $('loginView').classList.remove('hidden'); $('loginError').textContent=message;
-  }
   function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
   function parseData(data) {
     if (typeof data === 'string') { try { return JSON.parse(data); } catch {} }
