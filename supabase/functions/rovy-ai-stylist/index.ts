@@ -8,10 +8,6 @@ const corsHeaders = {
   "Vary": "Origin",
 };
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 6;
-
 function jsonFor(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), {
     status,
@@ -27,19 +23,29 @@ function inferSlot(p: Record<string, unknown>): string {
   return "top";
 }
 
-function takeRate(ip: string): boolean {
-  const now = Date.now();
-  const current = rateBuckets.get(ip);
-  if (!current || current.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    if (rateBuckets.size > 5000) {
-      for (const [key, value] of rateBuckets) if (value.resetAt <= now) rateBuckets.delete(key);
+function getSupabaseSecretKey(): string | null {
+  try {
+    const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+    if (raw) {
+      const keys = JSON.parse(raw);
+      if (typeof keys?.default === "string" && keys.default) return keys.default;
     }
-    return true;
+  } catch (_error) {
+    console.error("Could not parse Supabase secret-key configuration");
   }
-  if (current.count >= MAX_PER_WINDOW) return false;
-  current.count++;
-  return true;
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? null;
+}
+
+async function hashClientIp(ip: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip));
+  return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function extractOutputText(data: Record<string, unknown>): string {
@@ -64,11 +70,39 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (origin && !SITE_ORIGINS.includes(origin)) return json({ error: "Origin not allowed" }, 403);
 
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown").split(",")[0].trim();
-  if (!takeRate(ip)) return json({ error: "طلبات كتير في وقت قصير. استنى دقيقة وجرب تاني." }, 429);
-
+  // DB-backed abuse guard (persistent across cold starts): 6/min + 40/day per IP hash.
   const groqKey = Deno.env.get("GROQ_API_KEY");
   if (!groqKey) return json({ error: "GROQ_API_KEY is not configured" }, 503);
+
+  const supabaseSecretKey = getSupabaseSecretKey();
+  if (!supabaseSecretKey) {
+    console.error("Supabase server-side secret key is unavailable for stylist rate limiting");
+    return json({ error: "RATE_LIMIT_NOT_CONFIGURED" }, 503);
+  }
+  const forwarded = req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
+    "";
+  if (!forwarded) return json({ error: "RATE_LIMIT_UNAVAILABLE" }, 503);
+  const ipHash = await hashClientIp(forwarded, groqKey);
+  const quotaHeaders: Record<string, string> = {
+    apikey: supabaseSecretKey,
+    "Content-Type": "application/json",
+  };
+  if (!supabaseSecretKey.startsWith("sb_secret_")) {
+    quotaHeaders["Authorization"] = `Bearer ${supabaseSecretKey}`;
+  }
+  const quotaResponse = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/consume_ai_stylist_quota`, {
+    method: "POST",
+    headers: quotaHeaders,
+    body: JSON.stringify({ p_ip_hash: ipHash }),
+  });
+  if (!quotaResponse.ok) {
+    console.error("Stylist rate-limit check failed:", quotaResponse.status);
+    return json({ error: "RATE_LIMIT_UNAVAILABLE" }, 503);
+  }
+  const quotaAllowed = (await quotaResponse.json().catch(() => false)) === true;
+  if (!quotaAllowed) return json({ error: "طلبات كتير في وقت قصير. استنى دقيقة وجرب تاني." }, 429);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ||
