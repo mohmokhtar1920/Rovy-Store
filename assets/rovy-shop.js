@@ -131,8 +131,14 @@
     if (state.min !== '' && price < num(state.min)) return false;
     if (state.max !== '' && price > num(state.max)) return false;
     if (state.categories.length && state.categories.indexOf(p.category) === -1) return false;
-    if (state.stockOnly && num(p.stock) <= 0) return false;
     var vs = variantsByProduct[Number(p.id)] || [];
+    // Variant products must use the sum of their sellable variants, not the
+    // parent product.stock field (which may be zero or stale).
+    var hasVariants = vs.length > 0;
+    var hasStock = hasVariants
+      ? vs.some(function (v) { return num(v.stock) > 0; })
+      : num(p.stock) > 0;
+    if (state.stockOnly && !hasStock) return false;
     if (state.sizes.length) {
       var okSize = vs.some(function (v) {
         return state.sizes.indexOf(v.size) > -1 && (!state.stockOnly || num(v.stock) > 0);
