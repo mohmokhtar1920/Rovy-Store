@@ -475,7 +475,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
                 let node = document.querySelector(selector);
                 if (!node) {
                     node = document.createElement('meta');
-                    const match = selector.match(/\\[(name|property)="([^"]+)"\\]/);
+                    const match = selector.match(/(name|property)="([^"]+)"/);
                     if (match) node.setAttribute(match[1], match[2]);
                     document.head.appendChild(node);
                 }
