@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><script>if(location.hostname.endsWith("github.io")){var _m=document.createElement("meta");_m.name="robots";_m.content="noindex,nofollow";document.head.appendChild(_m);}</script>
+    <meta name="google-site-verification" content="8HIdbJNSuDq9Qec8x7RECkmfnOfnh236ptjZsksVY3s">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROVY STORE | ملابس وإكسسوارات عصرية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    <script src="assets/rovy-extras.js" defer></script>    <script src="assets/rovy-shop.js" defer></script>    <script src="assets/rovy-ux.js" defer></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: #fafafa; color: #222; transition: 0.3s; }
+        
+        .top-bar { background: #171717; color: #fff; text-align: center; padding: 8px; font-size: 13px; }
+        header { background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 26px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+        .logo span { color: #b58a61; }
+        
+        .search-box { display: flex; align-items: center; background: #f1f1f1; border-radius: 30px; padding: 8px 15px; width: 40%; }
+        .search-box input { border: none; background: transparent; outline: none; width: 100%; margin-right: 10px; font-size: 14px; }
+        .search-box i { color: #888; }
+        
+        .header-icons { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { background: none; border: none; font-size: 20px; cursor: pointer; position: relative; color: #222; text-decoration: none; }
+        .cart-count { position: absolute; top: -8px; right: -10px; background: #b58a61; color: #fff; font-size: 10px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .lang-btn { padding: 8px 15px; background: transparent; border: 1px solid #ddd; border-radius: 20px; cursor: pointer; font-weight: bold; }
+
+        .hero { margin: 25px auto; width: 90%; min-height: 450px; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600'); background-size: cover; background-position: center; display: flex; align-items: center; padding: 50px; color: white; border-radius: 15px; }
+        .hero-content h1 { font-size: 50px; margin-bottom: 15px; font-weight: 900; }
+        .hero-content p { font-size: 18px; margin-bottom: 30px; }
+        .shop-btn { background: #b58a61; color: white; border: none; padding: 15px 35px; font-size: 16px; font-weight: bold; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+        .shop-btn:hover { background: #8f6b48; transform: translateY(-3px); }
+
+        section { padding: 40px 5%; }
+        .section-title { text-align: center; font-size: 28px; margin-bottom: 30px; font-weight: 900; position: relative; }
+        .section-title::after { content: ''; display: block; width: 50px; height: 3px; background: #b58a61; margin: 10px auto 0; }
+        
+        .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .category { position: relative; height: 250px; border-radius: 10px; overflow: hidden; cursor: pointer; }
+        .category img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        .category:hover img { transform: scale(1.1); }
+        .category h3 { position: absolute; bottom: 15px; right: 15px; color: white; background: rgba(0,0,0,0.7); padding: 8px 15px; border-radius: 5px; font-size: 16px; }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        .product-card { background: #fff; border: 1px solid #eee; border-radius: 10px; overflow: hidden; text-align: center; transition: 0.3s; }
+        .product-card:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.08); transform: translateY(-5px); }
+        .product-card img { display: block; width: 100%; height: 300px; object-fit: contain; object-position: center; background: #fff; transition: 0.3s; }
+        .product-card img:hover { opacity: 0.9; }
+        .product-info { padding: 15px; }
+        .product-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+        .product-price { color: #b58a61; font-weight: 900; font-size: 20px; margin-bottom: 8px; } .sale-price{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;color:#9a343a}.sale-price s{color:#888;font-size:14px}
+        .add-to-cart-btn { background: #171717; color: white; border: none; padding: 12px 20px; width: 90%; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; margin-bottom: 10px; }
+        .add-to-cart-btn:hover { background: #b58a61; }
+        .add-to-cart-btn:disabled { background:#b8b8b8; color:#fff; cursor:not-allowed; opacity:.9; }
+        .product-stock-badge { display:inline-flex; align-items:center; gap:6px; margin:8px 0; padding:6px 11px; border-radius:20px; background:#fff0f0; color:#a32929; font-size:12px; font-weight:700; }
+
+        .cart-sidebar { position: fixed; top: 0; right: -400px; width: 350px; height: 100vh; background: #fff; z-index: 1000; box-shadow: -5px 0 15px rgba(0,0,0,0.1); transition: 0.3s; display: flex; flex-direction: column; }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #eee; }
+        .close-cart { background: none; border: none; font-size: 24px; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 14px; margin-bottom: 5px; }
+        .cart-item-info p { color: #b58a61; font-weight: bold; font-size: 14px; }
+        .remove-item { background: none; border: none; color: red; cursor: pointer; font-size: 18px; }
+        .cart-footer { padding: 20px; border-top: 1px solid #eee; background: #fafafa; }
+        .cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 900; margin-bottom: 15px; }
+        .checkout-btn { background: #b58a61; color: white; border: none; padding: 15px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+        .overlay.active { display: block; }
+
+        .whatsapp-float { position: fixed; bottom: 25px; left: 25px; background-color: #25d366; color: white; border-radius: 50px; text-align: center; font-size: 35px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2); z-index: 9999; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: 0.3s; }
+        .whatsapp-float:hover { background-color: #128c7e; transform: scale(1.1); }
+
+        @media(max-width: 768px) {
+            header { flex-wrap: wrap; }
+            .search-box { display: flex; width: 100%; min-width: 0; flex: 1 0 100%; order: 3; margin-top: 10px; }
+            .hero-content h1 { font-size: 32px; }
+            .hero { padding: 30px; }
+            .cart-sidebar { width: 100%; right: -100%; visibility:hidden; }
+            .cart-sidebar.open { visibility:visible; }
+            .cart-sidebar.open {
+                top: 12px;
+                bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+                height: auto;
+                max-height: none;
+                border-radius: 18px 18px 0 0;
+                overflow: hidden;
+            }
+            .cart-header { flex: 0 0 auto; }
+            .cart-items { min-height: 0; overscroll-behavior: contain; }
+            .cart-footer { flex: 0 0 auto; padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
+            .checkout-btn { min-height: 54px; }
+            body:has(.cart-sidebar.open) .whatsapp-float { display: none; }
+            .categories { grid-template-columns: repeat(2, 1fr); }
+            .header-icons { gap: 10px; margin-inline-start: auto; }
+        }
+    .site-toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-18px);width:min(92%,430px);display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #e8e8e8;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,.16);z-index:10000;opacity:0;visibility:hidden;pointer-events:none;transition:.25s;direction:rtl}.site-toast.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}.site-toast-icon{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#eef8f1;color:#20a45a}.site-toast.success .site-toast-icon{background:#e9f8ef;color:#159447}.site-toast.error .site-toast-icon{background:#fff0f0;color:#b52d2d}.site-toast.info .site-toast-icon{background:#f2f4f7;color:#555}.site-toast-content{flex:1;min-width:0}.site-toast-title{font-weight:900;font-size:14px;margin-bottom:2px}.site-toast-message{font-size:13px;color:#666;line-height:1.6}.site-toast-close{border:0;background:transparent;color:#888;font-size:16px;cursor:pointer;padding:5px}
+    /* ROVY interactive cart */
+.cart-sidebar{display:flex;flex-direction:column}
+.cart-items{flex:1;overflow-y:auto;padding:14px 18px}
+.cart-sidebar .cart-header{padding:20px 22px;border-bottom:1px solid #eee6dc}
+.cart-sidebar .cart-header h3{font-weight:900;letter-spacing:.2px}
+.cart-sidebar .cart-footer{padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee6dc;box-shadow:0 -8px 24px #2c21140a}
+.cart-item{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;position:relative;padding:15px 0;border-bottom:1px solid #f0ebe6;align-items:start}
+.cart-item>img{width:68px;height:76px;object-fit:contain;background:#f8f5f1;border-radius:12px}
+.cart-item-info{min-width:0;padding-inline-end:28px}
+.cart-item-info h4{font-size:13px;font-weight:800;color:#29241f;line-height:1.6;margin:0 0 4px}
+.cart-item-info>p{font-size:12px;color:#887d72;margin:0;line-height:1.6}
+.cart-item-variant{font-size:11px;color:#9a7959;margin:2px 0 8px}
+.cart-item-controls{display:flex;align-items:center;gap:9px;margin-top:10px}
+.cart-qty-control{display:inline-flex;align-items:center;border:1px solid #e8dfd5;border-radius:9px;overflow:hidden;background:#fff}
+.cart-qty-control button{width:30px;height:30px;border:0;background:#f8f5f1;color:#594735;font-size:17px;font-weight:800;cursor:pointer}
+.cart-qty-control button:disabled{opacity:.35;cursor:not-allowed}
+.cart-qty-control span{min-width:30px;text-align:center;font-size:12px;font-weight:800}
+.cart-line-total{font-size:12px;font-weight:900;color:#3a3027}
+.cart-item .remove-item{position:absolute;top:15px;inset-inline-end:0;width:27px;height:27px;border:0;border-radius:8px;background:#fbefed;color:#a65348;cursor:pointer}
+.cart-empty-state{text-align:center;padding:42px 12px;color:#81766c}
+.cart-empty-state i{display:block;font-size:35px;color:#c3ad98;margin-bottom:12px}
+.cart-empty-state strong{display:block;color:#433a32;font-size:15px;margin-bottom:5px}
+.cart-empty-state p{font-size:12px;margin:0}
+.cart-footer .cart-total{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:900;margin-bottom:14px}
+.cart-footer .checkout-btn{width:100%;min-height:49px;border-radius:12px;background:linear-gradient(135deg,#211d19,#080808);font-weight:900;box-shadow:0 7px 18px #17120f1c}
+.cart-footer .checkout-btn:disabled{opacity:.45;cursor:not-allowed}
+.cart-shipping-hint{font-size:11px;color:#8a7b6c;text-align:center;margin:10px 0 0;line-height:1.7}
+@media(max-width:480px){.cart-sidebar{width:min(92vw,390px)}.cart-items{padding-inline:15px}.cart-item{grid-template-columns:60px minmax(0,1fr);gap:10px}.cart-item>img{width:60px;height:70px}}
+
+ .promotion-banner{background:linear-gradient(90deg,#171717,#3b3024);color:#f6e6c5;text-align:center;padding:9px 12px;font-weight:800;font-size:13px;line-height:1.7}.promotion-banner[hidden]{display:none}
+ 
+/* ROVY premium storefront refresh */
+.rovy-premium-hero{position:relative;isolation:isolate;overflow:hidden;min-height:490px;margin:26px auto 18px;border-radius:24px;background-image:linear-gradient(90deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,.56) 52%,rgba(10,10,10,.14) 100%),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1800&q=85');background-position:center 38%;box-shadow:0 22px 55px rgba(25,20,15,.15)}
+.rovy-premium-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 78% 18%,rgba(217,180,91,.23),transparent 32%)}
+.rovy-premium-hero .hero-content{max-width:680px;position:relative;z-index:2}
+.rovy-hero-kicker{display:inline-flex;align-items:center;gap:9px;color:#e2c27c;font-size:11px;font-weight:900;letter-spacing:3px;margin-bottom:18px}
+.rovy-hero-kicker:before{content:"";width:28px;height:1px;background:#d9b45b}
+.rovy-premium-hero .hero-content h1{font-size:clamp(38px,5.4vw,66px);line-height:1.2;letter-spacing:-1px;margin-bottom:18px}
+.rovy-premium-hero .hero-content h1 span{color:#e1bd75}
+.rovy-premium-hero .hero-content p{font-size:clamp(15px,1.8vw,19px);color:#f1ece4;line-height:1.9;margin-bottom:25px}
+.rovy-premium-hero .shop-btn{display:inline-flex;align-items:center;gap:13px;background:#d9b45b;color:#171717;border-radius:9px;padding:15px 25px;box-shadow:0 9px 24px rgba(0,0,0,.18)}
+.rovy-premium-hero .shop-btn:hover{background:#f0d28b;color:#111}
+.rovy-hero-note{margin-top:24px;color:#eee2cd;font-size:12px;display:flex;align-items:center;gap:8px}
+.rovy-hero-note i{color:#e1bd75}
+.rovy-hero-mark{position:absolute;left:7%;bottom:-105px;font-size:clamp(230px,34vw,430px);font-weight:900;line-height:1;color:rgba(255,255,255,.055);letter-spacing:-20px;pointer-events:none}
+.rovy-hero-mark span{color:rgba(217,180,91,.18)}
+.rovy-trust-strip{width:90%;max-width:1320px;margin:0 auto 12px;padding:19px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;background:#fff;border:1px solid #eee8df;border-radius:16px;box-shadow:0 10px 28px rgba(28,22,15,.045)}
+.rovy-trust-strip>div{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0}
+.rovy-trust-strip>div+div{border-right:1px solid #eee8df}
+.rovy-trust-strip i{font-size:21px;color:#b58a61;flex:0 0 auto}
+.rovy-trust-strip span{display:flex;flex-direction:column;min-width:0}
+.rovy-trust-strip strong{font-size:12px;color:#29231d;font-weight:900}
+.rovy-trust-strip small{font-size:10px;color:#8b8176;margin-top:2px}
+@media(max-width:768px){.rovy-premium-hero{width:92%;min-height:390px;padding:28px 24px;margin-top:18px;border-radius:18px;background-position:57% center}.rovy-premium-hero .hero-content{max-width:88%}.rovy-premium-hero .hero-content h1{font-size:clamp(34px,9vw,46px)}.rovy-premium-hero .hero-content p{font-size:14px}.rovy-hero-mark{left:2%;bottom:-45px;font-size:220px}.rovy-trust-strip{width:92%;grid-template-columns:repeat(2,minmax(0,1fr));padding:15px 10px;gap:16px}.rovy-trust-strip>div{justify-content:flex-start;padding:4px 8px}.rovy-trust-strip>div+div{border:0}.rovy-trust-strip i{font-size:18px}.rovy-trust-strip strong{font-size:11px}.rovy-trust-strip small{font-size:9px}}
+@media(max-width:380px){.rovy-trust-strip{grid-template-columns:1fr 1fr}.rovy-trust-strip>div{gap:7px}.rovy-premium-hero{min-height:360px}}
+
+
+/* ROVY ART DIRECTION — editorial luxury storefront */
+:root{--rv-black:#11100e;--rv-cream:#f5f1e9;--rv-paper:#fcfbf8;--rv-gold:#c6a46a;--rv-muted:#81796f;--rv-line:#e8e1d6}
+body{background:var(--rv-paper)!important;color:var(--rv-black)!important}
+.top-bar{background:var(--rv-black)!important;color:#e9dfcf!important;font-size:11px!important;letter-spacing:.25px;padding:9px 12px!important}
+header{min-height:82px;padding:13px clamp(18px,5vw,76px)!important;display:grid!important;grid-template-columns:auto minmax(240px,520px) auto;gap:34px!important;border-bottom:1px solid var(--rv-line)!important;box-shadow:none!important}
+.logo{font-size:30px!important;letter-spacing:3px!important}
+.search-box{width:100%!important;max-width:520px;background:#f3f0ea!important;border:1px solid #eee8df;border-radius:3px!important;padding:12px 17px!important}
+.search-box input{font-size:13px!important}
+.header-icons{gap:19px!important}
+.icon-btn{font-size:18px!important;color:#27231e!important}
+.lang-btn{border:1px solid #d9d0c3!important;border-radius:2px!important;padding:7px 13px!important;font-size:11px!important;letter-spacing:.4px}
+.rovy-premium-hero{width:100%!important;max-width:none!important;min-height:min(690px,72vh)!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background-position:center 42%!important;background-image:linear-gradient(90deg,rgba(10,9,8,.76),rgba(10,9,8,.37) 57%,rgba(10,9,8,.06)),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1600&q=78')!important}
+.rovy-premium-hero:after{background:linear-gradient(0deg,rgba(10,9,8,.24),transparent 48%)!important}
+.rovy-premium-hero .hero-content{width:min(720px,66%);margin-inline-start:clamp(18px,7vw,110px)}
+.rovy-hero-kicker{font-size:10px!important;letter-spacing:3.5px!important;color:#e8cb96!important}
+.rovy-premium-hero .hero-content h1{color:#fff!important;font-size:clamp(48px,7vw,88px)!important;line-height:1.12!important;letter-spacing:-2px!important;margin-bottom:22px!important;text-shadow:0 2px 18px rgba(0,0,0,.42)!important}
+.rovy-premium-hero .hero-content h1 span{color:#e3c48d!important}
+.rovy-premium-hero .hero-content p,.rovy-premium-hero .hero-content .rovy-hero-kicker{color:#f5eee3!important;text-shadow:0 1px 10px rgba(0,0,0,.35)!important}
+.rovy-premium-hero .hero-content h1 span{color:#e3c48d!important}
+.rovy-premium-hero .hero-content p{font-size:clamp(15px,1.4vw,19px)!important;color:#f4eee4!important;max-width:490px;line-height:2!important}
+.rovy-premium-hero .shop-btn{background:#e2c48e!important;color:#17130d!important;border-radius:2px!important;padding:16px 27px!important;font-size:13px!important;letter-spacing:.3px;min-width:190px;justify-content:center}
+.rovy-premium-hero .shop-btn:hover{background:#f4dfb8!important}
+.rovy-hero-note{font-size:11px!important;color:#e7ddcf!important;letter-spacing:.2px}
+.rovy-hero-mark{font-family:Georgia,serif!important;font-style:italic!important;font-size:clamp(260px,38vw,520px)!important;left:5%!important;bottom:-130px!important;color:rgba(255,255,255,.07)!important}
+.rovy-trust-strip{width:100%!important;max-width:none!important;border:0!important;border-bottom:1px solid var(--rv-line)!important;border-radius:0!important;box-shadow:none!important;background:#f4f0e8!important;padding:22px clamp(18px,7vw,110px)!important;gap:20px!important}
+.rovy-trust-strip>div{justify-content:center!important}
+.rovy-trust-strip>div+div{border-right:1px solid #ded5c8!important}
+.rovy-trust-strip i{color:#9c7b4b!important;font-size:19px!important}
+.rovy-trust-strip strong{font-size:12px!important;letter-spacing:.1px}
+.rovy-trust-strip small{font-size:10px!important;color:#82796e!important}
+section:not(.rovy-trust-strip){padding:76px clamp(18px,6vw,92px)!important}
+.section-title{text-align:right!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.6px!important;margin-bottom:34px!important}
+.section-title:after{margin:13px 0 0!important;width:54px!important;height:2px!important;background:var(--rv-gold)!important}
+.categories{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:18px!important}
+.category{height:330px!important;border-radius:2px!important;background:#e9e3d9;box-shadow:none!important}
+.category img{filter:brightness(.82);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s!important}
+.category:hover img{transform:scale(1.055)!important;filter:brightness(.68)!important}
+.category h3{right:22px!important;bottom:22px!important;background:transparent!important;border-radius:0!important;padding:0!important;color:#fff!important;font-size:22px!important;font-weight:900!important;text-shadow:0 2px 14px #0008;letter-spacing:.2px}
+.products-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:22px!important}
+.product-card{border:0!important;border-radius:2px!important;background:transparent!important;text-align:right!important;box-shadow:none!important;overflow:visible!important;transform:none!important}
+.product-card:hover{box-shadow:none!important;transform:translateY(-3px)!important}
+.product-card>a:first-child{display:block;position:relative;overflow:hidden;background:#f1eee8;border-radius:2px;aspect-ratio:3/4}
+.product-card>a:first-child:after{content:"";position:absolute;inset:0;border:1px solid rgba(20,18,14,.045);pointer-events:none}
+.product-card img{width:100%!important;height:100%!important;aspect-ratio:3/4;object-fit:contain!important;background:#f1eee8!important;transition:transform .6s cubic-bezier(.2,.7,.2,1)!important}
+.product-card:hover img{transform:scale(1.035)}
+.product-info{padding:16px 2px 4px!important;text-align:right!important}
+.product-title{font-size:14px!important;font-weight:800!important;color:#26221d!important;margin-bottom:8px!important;min-height:24px}
+.product-price{font-size:16px!important;color:#2b251e!important;font-weight:900!important;margin-bottom:3px!important}
+.sale-price{justify-content:flex-start!important;gap:9px!important;margin:3px 0 12px!important;font-size:11px!important}
+.sale-price strong{background:#f0e7d8;color:#7d5930;padding:3px 7px;font-size:10px}
+.add-to-cart-btn{width:100%!important;background:transparent!important;color:#28221b!important;border:1px solid #cfc4b4!important;border-radius:2px!important;padding:11px 14px!important;font-size:11px!important;letter-spacing:.4px;margin-top:8px}
+.add-to-cart-btn:hover{background:#171512!important;color:#fff!important;border-color:#171512!important}
+.product-stock-badge{border-radius:2px!important}
+#styleStudioPromo{padding-top:20px!important;padding-bottom:20px!important}
+#styleStudioPromo>div{max-width:none!important;border-radius:2px!important;padding:clamp(26px,4vw,54px)!important;background:linear-gradient(105deg,#151310 0%,#29231b 65%,#443521 100%)!important;box-shadow:none!important}
+#styleStudioPromo h2{color:#f5eee2!important;line-height:1.5}
+#styleStudioPromo a{border-radius:2px!important;background:#dfc18a!important;color:#17130d!important;padding:15px 24px!important;font-size:12px}
+footer{margin-top:35px!important;padding:62px clamp(18px,6vw,92px) 22px!important;background:#11100e!important}
+footer h3{color:#d8b77d!important;letter-spacing:2px}
+footer h4{color:#f2eadf}
+footer p,footer a{line-height:2!important}
+.whatsapp-float{width:52px!important;height:52px!important;font-size:27px!important;bottom:22px!important;left:22px!important}
+@media(max-width:900px){header{grid-template-columns:auto 1fr auto;gap:16px!important}.products-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.category{height:280px!important}}
+@media(max-width:640px){
+ header{display:flex!important;flex-wrap:wrap!important;gap:12px!important;min-height:auto;padding:13px 16px!important}
+ .logo{font-size:26px!important}
+ .header-icons{gap:12px!important}
+ .search-box{order:3;width:100%!important;max-width:none!important;margin:0!important}
+ .rovy-premium-hero{min-height:380px!important;height:52vh!important;max-height:470px!important;padding:26px 22px!important;background-position:58% center!important;background-image:linear-gradient(90deg,rgba(10,9,8,.76),rgba(10,9,8,.35)),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1100&q=78')!important}
+ .rovy-premium-hero .hero-content{width:100%;max-width:430px;margin:0!important}
+ .rovy-premium-hero .hero-content h1{font-size:clamp(43px,12vw,62px)!important}
+ .rovy-premium-hero .hero-content p{font-size:14px!important;max-width:300px}
+ .rovy-hero-mark{font-size:250px!important;bottom:-55px!important;left:0!important}
+ .rovy-trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:18px 16px!important;gap:15px 8px!important}
+ .rovy-trust-strip>div{justify-content:flex-start!important;padding:3px 5px}
+ .rovy-trust-strip>div+div{border:0!important}
+ .rovy-trust-strip strong{font-size:11px!important}.rovy-trust-strip small{font-size:9px!important}
+ section:not(.rovy-trust-strip){padding:48px 16px!important}
+ .section-title{text-align:right!important;font-size:25px!important;margin-bottom:25px!important}
+ .categories{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .category{height:225px!important}
+ .category h3{right:13px!important;bottom:14px!important;font-size:16px!important}
+ .products-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 12px!important}
+ .product-info{padding:12px 1px 2px!important}
+ .product-title{font-size:12px!important;line-height:1.6;min-height:38px}
+ .product-price{font-size:14px!important}
+ .add-to-cart-btn{padding:10px 8px!important;font-size:10px!important}
+ #styleStudioPromo{padding:12px 16px!important}
+ #styleStudioPromo>div{padding:26px 20px!important}
+ footer{padding:42px 20px 20px!important}
+}
+@media(max-width:360px){.products-grid{gap:16px 9px!important}.category{height:190px!important}.header-icons{gap:9px!important}}
+
+
+/* Refined announcement and offer ribbons */
+.top-bar{min-height:32px;display:flex;align-items:center;justify-content:center;background:#171512!important;color:#e9dfd1!important;padding:7px 14px!important;font-size:10px!important;letter-spacing:.35px;line-height:1.6}
+.promotion-banner{min-height:34px;display:flex;align-items:center;justify-content:center;padding:7px 14px!important;background:#f2eadc!important;color:#241d14!important;border:0!important;border-bottom:1px solid #d9c49f;font-size:10px!important;font-weight:900!important;letter-spacing:1.1px}
+.promotion-banner[hidden]{display:none!important}
+.rovy-promo-message{display:block;min-width:0;line-height:1.5;text-align:center;color:#241d14!important;font-weight:900!important}
+@media(max-width:640px){.top-bar{font-size:9px!important;padding:7px 10px!important}.promotion-banner{min-height:32px;padding:7px 10px!important;font-size:9px!important;letter-spacing:.7px}.rovy-promo-message{line-height:1.5}}
+
+
+.rovy-premium-hero.rovy-custom-hero-image{background-image:linear-gradient(90deg,rgba(10,9,8,.76),rgba(10,9,8,.37) 57%,rgba(10,9,8,.06)),var(--rovy-managed-hero-image)!important}
+.rovy-premium-hero.rovy-custom-hero-video{background-image:none!important}
+.rovy-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+.rovy-premium-hero .hero-content{position:relative;z-index:2}
+.rovy-premium-hero .rovy-hero-mark{z-index:2}
+
+/* ROVY product cards — refined editorial presentation */
+#newProductsGrid .rovy-product-card,#bestProductsGrid .rovy-product-card{min-width:0;display:flex;flex-direction:column;gap:0}
+.rovy-product-card .rovy-card-media{display:block;position:relative;overflow:hidden;aspect-ratio:3/4;background:#f1eee8;color:inherit;text-decoration:none;padding:14px}
+.rovy-product-card .rovy-card-media img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#f1eee8;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.rovy-product-card:hover .rovy-card-media img{transform:scale(1.045)}
+.rovy-card-badge{position:absolute;top:13px;inset-inline-start:13px;padding:6px 9px;background:#171512;color:#f4e7d1;font-size:10px;font-weight:900;letter-spacing:.5px;z-index:2}
+.rovy-card-stock{position:absolute;top:13px;inset-inline-end:13px;padding:6px 9px;background:#fff;color:#8f3434;border:1px solid #ead2ce;font-size:10px;font-weight:800;z-index:2}
+.rovy-card-view{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(255,255,255,.94);color:#211d18;padding:8px 11px;font-size:10px;font-weight:900;opacity:0;transform:translateY(6px);transition:.25s}
+.rovy-product-card:hover .rovy-card-view,.rovy-card-media:focus-visible .rovy-card-view{opacity:1;transform:translateY(0)}
+.rovy-card-info{padding:14px 1px 2px!important}
+.rovy-card-category{font-size:10px;color:#9a8875;letter-spacing:.7px;margin-bottom:5px;text-transform:uppercase}
+.rovy-card-title-link{color:inherit;text-decoration:none}
+.rovy-product-card .product-title{font-size:13px!important;line-height:1.8;min-height:24px;margin-bottom:5px!important}
+.rovy-card-price-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:28px}
+.rovy-product-card .product-price{margin:0!important;font-size:15px!important}
+.rovy-card-old-price{font-size:11px;color:#9b8e81}
+.rovy-product-card .rovy-card-details{display:flex;align-items:center;justify-content:space-between;margin-top:11px!important;padding:10px 12px!important;font-size:10px!important;letter-spacing:.2px}
+.rovy-product-card .rovy-card-details i{font-size:10px}
+@media(max-width:768px){
+  #newProductsGrid.products-grid,#bestProductsGrid.products-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 12px!important}
+  .rovy-product-card .rovy-card-media{padding:10px}
+  .rovy-card-badge,.rovy-card-stock{top:8px;padding:5px 7px;font-size:9px}
+  .rovy-card-view{display:none}
+  .rovy-card-info{padding-top:10px!important}
+  .rovy-product-card .product-title{font-size:12px!important}
+  .rovy-product-card .product-price{font-size:13px!important}
+  .rovy-product-card .rovy-card-details{min-height:40px;padding:9px 10px!important}
+}
+</style>
+    <meta name="description" content="اكتشف أحدث الملابس والإكسسوارات من ROVY STORE. تسوق بسهولة، اختر المقاس واللون، واطلب مع الدفع عند الاستلام.">
+    <meta name="theme-color" content="#171717"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROVY"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="rovy-touch-icon.png"><script src="rovy-app.js" defer></script>
+    <meta property="og:site_name" content="ROVY STORE">
+    <meta property="og:title" content="ROVY STORE | ملابس وإكسسوارات عصرية">
+    <meta property="og:description" content="اكتشف أحدث الملابس والإكسسوارات من ROVY STORE. تسوق بسهولة، اختر المقاس واللون، واطلب مع الدفع عند الاستلام.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rovy-store.pages.dev/index.html">
+    <link rel="canonical" href="https://rovy-store.pages.dev/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="assets/rovy-brand.css">
+
+
+<style id="rovy-home-editorial-v1">
+/* ROVY homepage editorial layer — presentation only */
+.rovy-edit-section{padding:58px clamp(18px,6vw,92px) 30px!important}
+.rovy-edit-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 24px}
+.rovy-edit-kicker{display:block;color:#9b7a4b;font-size:10px;font-weight:900;letter-spacing:3px;margin-bottom:8px}
+.rovy-edit-head h2{font-size:clamp(25px,3vw,36px);line-height:1.35;margin:0;font-weight:900;letter-spacing:-.5px}
+.rovy-edit-head p{margin:0;color:#82796e;font-size:12px;line-height:1.9;max-width:390px}
+.rovy-edit-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+.rovy-edit-card{position:relative;display:flex;align-items:flex-end;min-height:320px;overflow:hidden;text-decoration:none;color:#fff;background:#29231d;background-size:cover;background-position:center}
+.rovy-edit-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,8,.76),rgba(10,9,8,.04) 75%);transition:background .35s}
+.rovy-edit-card:after{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.26);pointer-events:none}
+.rovy-edit-card:hover{color:#fff}
+.rovy-edit-card:hover{background-size:cover}
+.rovy-edit-card:hover:before{background:linear-gradient(0deg,rgba(10,9,8,.84),rgba(10,9,8,.12) 90%)}
+.rovy-edit-card-content{position:relative;z-index:1;padding:28px 30px;width:100%}
+.rovy-edit-card small{display:block;color:#e5c994;font-size:9px;font-weight:900;letter-spacing:2px;margin-bottom:9px}
+.rovy-edit-card strong{display:block;font-size:clamp(21px,2.4vw,30px);font-weight:900;line-height:1.35}
+.rovy-edit-card span{display:inline-flex;align-items:center;gap:10px;margin-top:12px;font-size:11px;color:#f3eadc}
+.rovy-edit-card span i{transition:transform .25s}
+.rovy-edit-card:hover span i{transform:translateX(-4px)}
+.rovy-manifesto{display:grid;grid-template-columns:1fr 1fr;min-height:340px;background:#eee8de;margin:24px clamp(18px,6vw,92px) 60px}
+.rovy-manifesto-image{min-height:340px;background:#d8d0c4 url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=78') center 35%/cover no-repeat}
+.rovy-manifesto-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(28px,5vw,66px)}
+.rovy-manifesto-copy .rovy-edit-kicker{margin-bottom:14px}
+.rovy-manifesto-copy h2{font-size:clamp(25px,3.3vw,42px);line-height:1.45;margin:0 0 14px;font-weight:900}
+.rovy-manifesto-copy p{font-size:13px;line-height:2.1;color:#6f675d;margin:0 0 22px;max-width:470px}
+.rovy-manifesto-copy a{display:inline-flex;align-items:center;gap:12px;padding:13px 20px;background:#171512;color:#f4eadb;text-decoration:none;font-size:11px;font-weight:900}
+@media(max-width:760px){
+ .rovy-edit-section{padding:42px 16px 20px!important}
+ .rovy-edit-head{display:block;margin-bottom:17px}
+ .rovy-edit-head p{margin-top:8px}
+ .rovy-edit-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .rovy-edit-card{min-height:235px}
+ .rovy-edit-card:first-child{grid-column:1/-1;min-height:300px}
+ .rovy-edit-card-content{padding:20px 18px}
+ .rovy-edit-card strong{font-size:20px}
+ .rovy-edit-card:after{inset:8px}
+ .rovy-manifesto{grid-template-columns:1fr;margin:18px 16px 42px}
+ .rovy-manifesto-image{min-height:260px}
+ .rovy-manifesto-copy{padding:28px 24px}
+}
+@media(max-width:380px){.rovy-edit-card{min-height:205px}.rovy-edit-card:first-child{min-height:260px}.rovy-edit-card-content{padding:17px 15px}.rovy-edit-card strong{font-size:18px}}
+</style>
+
+    <meta property="og:image" content="https://rovy-store.pages.dev/social-share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ROVY STORE">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <div class="top-bar" id="topBar">🚚 التوصيل متاح للمحافظات التي تظهر في صفحة إتمام الطلب | للاستفسار عن محافظة أخرى تواصل معنا</div><div id="promotionBanner" class="promotion-banner" hidden></div>
+
+    <header>
+        <a class="logo" href="index.html" style="text-decoration:none;color:inherit"><svg width="28" height="28" viewBox="0 0 120 120" style="vertical-align:-7px;margin-inline-end:7px" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="10"/><circle cx="88" cy="32" r="16" fill="#C49A52"/></svg>ROVY<span>.</span></a>
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" aria-label="بحث عن منتج" placeholder="ابحث عن منتج..." oninput="searchProductsDebounced()"></div>
+        
+        <div class="header-icons">
+            <a href="auth.html" class="icon-btn" id="accountLink" title="تسجيل الدخول" aria-label="تسجيل الدخول"><i class="fas fa-user-circle"></i></a>
+            <a href="track.html" class="icon-btn" title="تتبع طلبك" style="margin-right: 10px;">
+                <i class="fas fa-map-location-dot"></i>
+            </a>
+            <button class="lang-btn" onclick="changeLanguage()" id="langBtn">English</button>
+            <button class="icon-btn" onclick="toggleCart()" aria-label="سلة المشتريات"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cartCount">0</span></button>
+        </div>
+    </header>
+
+    <div class="hero rovy-premium-hero">
+        <video id="rovyHeroVideo" class="rovy-hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" hidden></video>
+        <div class="hero-content">
+            <span class="rovy-hero-kicker" data-en="THE NEW ROVY EDIT" data-ar="مجموعة ROVY الجديدة">مجموعة ROVY الجديدة</span>
+            <h1 id="heroTitle">اكتشف ستايلك<br><span>بطريقتك.</span></h1>
+            <p id="heroText">اختيارات عصرية.. تفاصيل تفرق.. وإطلالة تشبهك.</p>
+            <button class="shop-btn" onclick="document.getElementById('newArrivals').scrollIntoView({behavior: 'smooth'})" id="shopBtn">اكتشف المجموعة <i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+            <div class="rovy-hero-note"><i class="fas fa-sparkles" aria-hidden="true"></i> <span data-en="Pick your piece. Complete your look with ROVY.">اختار قطعتك.. وكمل إطلالتك مع ROVY</span></div>
+        </div>
+        <div class="rovy-hero-mark" aria-hidden="true">R<span>.</span></div>
+    </div>
+    <section class="rovy-trust-strip" aria-label="مميزات التسوق">
+        <div><i class="fas fa-wallet" aria-hidden="true"></i><span><strong data-en="Cash on Delivery">الدفع عند الاستلام</strong><small data-en="Pay when your order arrives">اطلب وادفع عند وصول طلبك</small></span></div>
+        <div><i class="fas fa-truck-fast" aria-hidden="true"></i><span><strong data-en="Nationwide Shipping">شحن للمحافظات</strong><small data-en="Choose your address at checkout">اختار عنوانك وقت الطلب</small></span></div>
+        <div><i class="fas fa-location-dot" aria-hidden="true"></i><span><strong data-en="Track Your Order">تابع طلبك</strong><small data-en="Follow your order status">اعرف آخر تحديث لحالة الطلب</small></span></div>
+        <div><i class="fab fa-whatsapp" aria-hidden="true"></i><span><strong data-en="WhatsApp Support">تواصل معانا</strong><small data-en="We're here if you need help">دعم ومساعدة عبر واتساب</small></span></div>
+    </section>
+
+    <section id="categories">
+        <h2 class="section-title" id="catTitle">تسوق حسب القسم</h2>
+        <div class="categories" id="homeCategories"></div>
+    </section>
+
+    <section id="newArrivals">
+        <h2 class="section-title" id="newTitle">وصل حديثاً</h2>
+        <div class="products-grid" id="newProductsGrid"><p style="text-align:center; width:100%;">جاري التحميل...</p></div>
+    </section>
+
+    <section class="rovy-edit-section" aria-label="The ROVY Edit">
+        <div class="rovy-edit-head">
+            <div><span class="rovy-edit-kicker">THE ROVY EDIT</span><h2 data-en="Find your next favorite." data-ar="اكتشف اختيارك القادم.">اكتشف اختيارك القادم.</h2></div>
+            <p data-en="Explore the latest pieces, discover your style, and make every detail yours." data-ar="اكتشف أحدث القطع، واختار الستايل اللي يعبر عنك، وخلي كل تفصيلة على ذوقك.">اكتشف أحدث القطع، واختار الستايل اللي يعبر عنك، وخلي كل تفصيلة على ذوقك.</p>
+        </div>
+        <div class="rovy-edit-grid">
+            <a class="rovy-edit-card" href="#newArrivals" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1100&q=85')">
+                <div class="rovy-edit-card-content"><small>01 / DISCOVER</small><strong data-en="The Latest Edit" data-ar="أحدث الاختيارات">أحدث الاختيارات</strong><span data-en="Explore new arrivals" data-ar="اكتشف وصل حديثًا">اكتشف وصل حديثًا <i class="fas fa-arrow-left" aria-hidden="true"></i></span></div>
+            </a>
+            <a class="rovy-edit-card" href="#categories" style="background-image:url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=85')">
+                <div class="rovy-edit-card-content"><small>02 / EXPLORE</small><strong data-en="Shop Your Style" data-ar="تسوق ستايلك">تسوق ستايلك</strong><span data-en="Browse categories" data-ar="تصفح الأقسام">تصفح الأقسام <i class="fas fa-arrow-left" aria-hidden="true"></i></span></div>
+            </a>
+            <a class="rovy-edit-card" href="style-studio.html" style="background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=85')">
+                <div class="rovy-edit-card-content"><small>03 / CREATE</small><strong data-en="Make It Yours" data-ar="كوّن إطلالتك">كوّن إطلالتك</strong><span data-en="Open Style Studio" data-ar="جرّب استوديو التنسيق">جرّب استوديو التنسيق <i class="fas fa-arrow-left" aria-hidden="true"></i></span></div>
+            </a>
+        </div>
+    </section>
+
+    <section id="styleStudioPromo" style="padding:28px 5% 10px;">
+        <div style="max-width:1200px;margin:auto;border-radius:18px;padding:30px 5%;background:linear-gradient(115deg,#171717,#35291f);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;box-shadow:0 12px 30px rgba(0,0,0,.10)">
+            <div style="max-width:650px">
+                <div style="color:#d9b45b;font-size:12px;font-weight:900;letter-spacing:2px;margin-bottom:8px">ROVY STYLE STUDIO</div>
+                <h2 data-en="Don't just buy a piece… build your whole look." style="font-size:clamp(22px,4vw,32px);font-weight:900;margin:0 0 8px">مش بس تشتري قطعة.. كوّن إطلالتك كاملة.</h2>
+                <p data-en="Pick the occasion and style, mix the available pieces, then save your look or share it with friends." style="color:#ddd0c2;font-size:14px;line-height:1.9;margin:0">اختار المناسبة والستايل، نسّق القطع المتاحة، واحفظ إطلالتك أو شاركها مع أصحابك.</p>
+            </div>
+            <a href="style-studio.html" style="display:inline-flex;align-items:center;gap:10px;background:#b58a61;color:#fff;text-decoration:none;padding:13px 22px;border-radius:30px;font-weight:900;white-space:nowrap"><span data-en="Try the Studio">جرّب الاستوديو</span> <i class="fas fa-arrow-left"></i></a>
+        </div>
+    </section>
+
+
+    <section id="bestSellers">
+        <h2 class="section-title" id="bestTitle">منتجات مميزة</h2>
+        <div class="products-grid" id="bestProductsGrid"></div>
+    </section>
+
+    <section class="rovy-manifesto" aria-label="About ROVY">
+        <div class="rovy-manifesto-image" role="img" aria-label="ROVY fashion editorial"></div>
+        <div class="rovy-manifesto-copy">
+            <span class="rovy-edit-kicker">A POINT OF VIEW. A WAY OF LIFE.</span>
+            <h2 data-en="Style is in the details." data-ar="الأناقة في التفاصيل.">الأناقة في التفاصيل.</h2>
+            <p data-en="At ROVY, we believe the right piece does more than complete an outfit. It reflects your mood, your confidence, and your own point of view." data-ar="في ROVY، بنؤمن إن القطعة الصح مش بس بتكمل إطلالتك؛ دي بتعبر عن مزاجك وثقتك بنفسك وطريقتك الخاصة.">في ROVY، بنؤمن إن القطعة الصح مش بس بتكمل إطلالتك؛ دي بتعبر عن مزاجك وثقتك بنفسك وطريقتك الخاصة.</p>
+            <a href="about.html"><span data-en="Discover ROVY" data-ar="اكتشف ROVY">اكتشف ROVY</span><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+        </div>
+    </section>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header"><h3 id="cartTitle">سلة المشتريات</h3><button class="close-cart" onclick="toggleCart()">&times;</button></div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span id="totalText">الإجمالي:</span><span id="totalPrice">0 جنيه</span></div>
+            <button class="checkout-btn" onclick="checkout()" id="checkoutBtn">إتمام الطلب</button><p class="cart-shipping-hint" id="cartShippingHint">رسوم الشحن بتتحسب في صفحة إتمام الطلب.</p>
+        </div>
+    </div>
+
+<div id="siteToast" class="site-toast info" role="status" aria-live="polite"><div class="site-toast-icon"><i class="fas fa-info"></i></div><div class="site-toast-content"><div class="site-toast-title" id="siteToastTitle">ROVY STORE</div><p class="site-toast-message" id="siteToastMessage"></p></div><button class="site-toast-close" type="button" aria-label="إغلاق" onclick="hideToast()"><i class="fas fa-times"></i></button></div>
+
+    <footer style="background: #171717; color: #fff; padding: 40px 5% 20px; margin-top: 50px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <div>
+                <h3 style="color: #b58a61; margin-bottom: 15px; font-size: 22px;">ROVY STORE</h3>
+                <p style="color: #aaa; font-size: 14px; line-height: 1.6;">وجهتك الأولى للموضة والأزياء العصرية. نقدم لك أفضل الخامات وأحدث الصيحات.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-size: 18px;">روابط سريعة</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 10px;"><a href="about.html" style="color: #aaa; text-decoration: none; font-size: 14px;">من نحن</a></li>
+                    <li style="margin-bottom: 10px;"><a href="contact.html" style="color: #aaa; text-decoration: none; font-size: 14px;">اتصل بنا</a></li>
+                    <li style="margin-bottom: 10px;"><a href="track.html" style="color: #aaa; text-decoration: none; font-size: 14px;">تتبع طلبك</a></li>
+                    <li style="margin-bottom: 10px;"><a href="return-policy.html" style="color: #aaa; text-decoration: none; font-size: 14px;">سياسة الاستبدال والاسترجاع</a></li>
+                    <li style="margin-bottom: 10px;"><a href="returns.html" style="color: #d6b48f; text-decoration: none; font-size: 14px;">تقديم طلب استرجاع أو استبدال</a></li>
+                    <li style="margin-bottom: 10px;"><a href="privacy.html" style="color: #aaa; text-decoration: none; font-size: 14px;">سياسة الخصوصية</a></li>
+                    <li style="margin-bottom: 10px;"><a href="faq.html" style="color: #aaa; text-decoration: none; font-size: 14px;">الأسئلة الشائعة</a></li>
+                    <li style="margin-bottom: 10px;"><a href="size-guide.html" style="color: #aaa; text-decoration: none; font-size: 14px;">دليل المقاسات</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px; font-size: 18px;">تواصل معنا</h4>
+                <p style="color: #aaa; font-size: 14px; margin-bottom: 10px;"><i class="fab fa-whatsapp" style="color: #25d366; margin-left: 5px;"></i> 01012853009</p>
+                <p style="color:#aaa;font-size:14px;margin-bottom:10px;"><i class="fas fa-envelope" style="color:#b58a61;margin-left:5px;"></i> <a href="mailto:rovystore2@gmail.com" style="color:#aaa;text-decoration:none;">rovystore2@gmail.com</a></p>
+            </div>
+        </div>
+        <div style="text-align: center; border-top: 1px solid #333; padding-top: 20px; color: #888; font-size: 13px;">&copy; 2026 ROVY STORE. جميع الحقوق محفوظة.</div>
+    </footer>
+
+    <a href="https://wa.me/201012853009" class="whatsapp-float" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a>
+
+    <script>
+        const SUPABASE_URL = 'https://bkjwfmjxmxgxgaxwrnsh.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable_3nR3DUDrxahFNVH1j62Uow_YPexuzwb';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sb-bkjwfmjxmxgxgaxwrnsh-auth-token' } });
+
+        async function applyHomepageHeroMedia(){
+            const hero=document.querySelector('.rovy-premium-hero');
+            const video=document.getElementById('rovyHeroVideo');
+            if(!hero||!video)return;
+            try{
+                const {data,error}=await supabaseClient.from('site_hero_settings').select('media_type,media_url').eq('id',1).maybeSingle();
+                if(error)throw error;
+                const url=safeImageURL(data?.media_url);
+                if(!data||!url)return;
+                if(data.media_type==='video'){
+                    hero.classList.remove('rovy-custom-hero-image');
+                    hero.classList.add('rovy-custom-hero-video');
+                    video.src=url;video.hidden=false;
+                    const play=video.play();if(play&&typeof play.catch==='function')play.catch(()=>{});
+                }else{
+                    video.pause();video.removeAttribute('src');video.load();video.hidden=true;
+                    hero.classList.remove('rovy-custom-hero-video');
+                    hero.style.setProperty('--rovy-managed-hero-image','url('+JSON.stringify(url)+')');
+                    hero.classList.add('rovy-custom-hero-image');
+                }
+            }catch(err){console.warn('Homepage hero media unavailable; using default artwork.',err);}
+        }
+        async function refreshAccountLink(session){
+            const link=document.getElementById('accountLink');
+            if(!link)return;
+            if(session===undefined){
+                const {data}=await supabaseClient.auth.getSession();
+                session=data.session;
+            }
+            link.title=session?'حسابي':'تسجيل الدخول';
+            link.setAttribute('aria-label',link.title);
+            link.innerHTML=session?'<i class="fas fa-user-check"></i>':'<i class="fas fa-user-circle"></i>';
+        }
+        refreshAccountLink();
+        supabaseClient.auth.onAuthStateChange((_event,session)=>refreshAccountLink(session));
+
+
+        let siteToastTimer;
+        function showToast(message,type='info',title='ROVY STORE'){
+            const box=document.getElementById('siteToast');
+            if(!box)return;
+            const config={success:['fa-check','تم بنجاح'],error:['fa-exclamation','نحتاج انتباهك'],info:['fa-info','تنبيه']};
+            const selected=config[type]||config.info;
+            box.className='site-toast '+type;
+            box.querySelector('.site-toast-icon').innerHTML='<i class="fas '+selected[0]+'"></i>';
+            document.getElementById('siteToastTitle').textContent=title||selected[1];
+            document.getElementById('siteToastMessage').textContent=message;
+            box.classList.add('show');
+            clearTimeout(siteToastTimer);
+            siteToastTimer=setTimeout(hideToast,4200);
+        }
+        function hideToast(){const box=document.getElementById('siteToast');if(box)box.classList.remove('show');}
+
+        function changeLanguage() {
+            english = !english;
+            localStorage.setItem('rovyLanguage', english ? 'en' : 'ar');
+            document.documentElement.lang = english ? 'en' : 'ar';
+            document.documentElement.dir = english ? 'ltr' : 'rtl';
+            document.getElementById('langBtn').textContent = english ? 'العربية' : 'English';
+            document.getElementById('topBar').textContent = english
+                ? '🚚 Delivery available to listed governorates | Contact us for other areas'
+                : '🚚 التوصيل متاح للمحافظات التي تظهر في صفحة إتمام الطلب | للاستفسار عن محافظة أخرى تواصل معنا';
+            document.getElementById('heroTitle').innerHTML = english ? 'Find Your Style<br><span>Your Way.</span>' : 'اكتشف ستايلك<br><span>بطريقتك.</span>';
+            document.getElementById('heroText').textContent = english ? 'Modern picks. Thoughtful details. A look that feels like you.' : 'اختيارات عصرية.. تفاصيل تفرق.. وإطلالة تشبهك.';
+            document.getElementById('shopBtn').innerHTML = english ? 'Explore the Collection <i class="fas fa-arrow-right" aria-hidden="true"></i>' : 'اكتشف المجموعة <i class="fas fa-arrow-left" aria-hidden="true"></i>';
+            const trustLabels = document.querySelectorAll('.rovy-trust-strip [data-en]');
+            document.querySelector('.rovy-trust-strip')?.setAttribute('aria-label', english ? 'Shopping benefits' : 'مميزات التسوق');
+            document.getElementById('catTitle').textContent = english ? 'Shop by Category' : 'تسوق حسب القسم';
+            document.getElementById('newTitle').textContent = currentCategory === 'All'
+                ? (english ? 'New Arrivals' : 'وصل حديثاً')
+                : (english ? `Category: ${currentCategory}` : `قسم: ${currentCategory}`);
+            document.getElementById('bestTitle').textContent = english ? 'Featured' : 'منتجات مميزة';
+            document.getElementById('searchInput').placeholder = english ? 'Search for a product...' : 'ابحث عن منتج...';
+            document.getElementById('cartTitle').textContent = english ? 'Shopping Cart' : 'سلة المشتريات';
+            document.getElementById('totalText').textContent = english ? 'Total:' : 'الإجمالي:';
+            document.getElementById('checkoutBtn').textContent = english ? 'Checkout' : 'إتمام الطلب';
+            document.getElementById('accountLink').title = english ? 'My Account' : 'تسجيل الدخول';
+            document.getElementById('accountLink').setAttribute('aria-label', document.getElementById('accountLink').title);
+            const footerMap = {'من نحن':'About Us','اتصل بنا':'Contact Us','تتبع طلبك':'Track Order','سياسة الاستبدال والاسترجاع':'Returns Policy','سياسة الخصوصية':'Privacy Policy','الأسئلة الشائعة':'FAQ'};
+            document.querySelectorAll('footer a').forEach(a => {
+                const reverse = Object.fromEntries(Object.entries(footerMap).map(([ar,en])=>[en,ar]));
+                if (english && footerMap[a.textContent.trim()]) a.textContent = footerMap[a.textContent.trim()];
+                else if (!english && reverse[a.textContent.trim()]) a.textContent = reverse[a.textContent.trim()];
+            });
+            document.querySelectorAll('[data-en]').forEach(el=>{
+                if(!el.dataset.ar)el.dataset.ar=el.textContent;
+                el.textContent=english?el.dataset.en:el.dataset.ar;
+            });
+            renderCategoryCards();
+            renderHomeSections();
+            updateCart();
+            fetchActivePromotions();
+        }
+
+        function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+        function safeImageURL(value){try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:'';}catch{return '';}}
+        function loadCartSafely(){try{const value=JSON.parse(localStorage.getItem('rovyCart')||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x==='object'&&Number.isSafeInteger(Number(x.id))&&Number(x.id)>0&&Number.isSafeInteger(Number(x.quantity))&&Number(x.quantity)>0&&Number.isFinite(Number(x.price))&&Number(x.price)>=0):[];}catch{return [];}}
+        const PLACEHOLDER_IMG='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='100%' height='100%' fill='#f2f2f2'/></svg>");
+        let allProducts = [];
+        let productVariantStock = {};
+        let activeCategories = [];
+        let currentCategory = 'All';
+        let currentSearchTerm = '';
+        let cart = loadCartSafely();
+        let english = localStorage.getItem('rovyLanguage') === 'en';
+
+        const translationCache = (() => {
+            try { return JSON.parse(localStorage.getItem('rovyAutoTranslations') || '{}'); }
+            catch { return {}; }
+        })();
+
+        function splitForTranslation(value, maxBytes=430) {
+            const words = String(value).match(/\S+\s*/g) || [String(value)];
+            const chunks = [];
+            let chunk = '';
+            for (const word of words) {
+                if (new TextEncoder().encode(chunk + word).length > maxBytes && chunk) {
+                    chunks.push(chunk); chunk = '';
+                }
+                if (new TextEncoder().encode(word).length > maxBytes) {
+                    let part = '';
+                    for (const char of word) {
+                        if (new TextEncoder().encode(part + char).length > maxBytes && part) {
+                            chunks.push(part); part = '';
+                        }
+                        part += char;
+                    }
+                    chunk += part;
+                } else chunk += word;
+            }
+            if (chunk) chunks.push(chunk);
+            return chunks;
+        }
+
+        function decodeTranslatedText(value) {
+            const box = document.createElement('textarea');
+            box.innerHTML = String(value || '');
+            return box.value;
+        }
+
+        async function translateProductText(value) {
+            return String(value || '').trim(); // الترجمة من name_en في لوحة الإدارة
+        }
+
+        async function translateVisibleProductCards() {
+            if (!english) return;
+            for (const node of document.querySelectorAll('[data-product-name]')) {
+                const item = allProducts.find(p => String(p.id) === node.dataset.productName);
+                if (!item) continue;
+                const translated = item.name_en || await translateProductText(item.name);
+                if (english && node.isConnected) {
+                    node.textContent = translated;
+                    const image = node.closest('.product-card')?.querySelector('img');
+                    if (image) image.alt = translated;
+                }
+            }
+            if (currentCategory !== 'All') {
+                const title = await translateProductText(currentCategory);
+                const heading = document.getElementById('newTitle');
+                if (english && heading) heading.textContent = 'Category: ' + title;
+            }
+        }
+
+        async function translateCategoryCards() {
+            if (!english) return;
+            for (const title of document.querySelectorAll('#homeCategories .category h3')) {
+                const translated = await translateProductText(title.textContent);
+                if (english && title.isConnected) title.textContent = translated;
+            }
+        }
+
+        async function translateCartNames() {
+            if (!english) return;
+            for (const node of document.querySelectorAll('[data-cart-name]')) {
+                const item = cart.find(x => String(x.id) === node.dataset.cartName);
+                if (!item) continue;
+                const translated = item.name_en || await translateProductText(item.name);
+                if (english && node.isConnected) node.textContent = translated;
+            }
+        }
+
+
+        function showStoreLoadError(message){
+            const grid=document.getElementById('newProductsGrid');
+            if(grid)grid.innerHTML='<div role="alert" style="grid-column:1/-1;text-align:center;padding:24px;color:#8a3030">'+escapeHTML(message)+'<br><button type="button" onclick="fetchProducts()" style="margin-top:12px;padding:9px 18px;border:0;border-radius:8px;background:#171717;color:#fff;cursor:pointer">إعادة المحاولة</button></div>';
+            const best=document.getElementById('bestSellers');if(best)best.style.display='none';
+        }
+        async function fetchProducts() {
+            const [productsRes, variantsRes] = await Promise.all([
+                supabaseClient.from('products').select('id,name,name_en,description,description_en,price,compare_at_price,image_url,category,stock,created_at').eq('is_active', true).order('id', { ascending: false }),
+                supabaseClient.from('product_variants').select('product_id, stock')
+            ]);
+            const { data, error } = productsRes;
+            if (error){console.error('Products load error:',error);showStoreLoadError('تعذر تحميل المنتجات الآن. تحقق من الاتصال وحاول مرة أخرى.');return;}
+            allProducts = Array.isArray(data)?data:[];
+            const { data: variantRows,error:variantError } = variantsRes;
+            if(variantError){console.error('Product variants load error:',variantError);showStoreLoadError('تعذر التحقق من مخزون المقاسات والألوان. أعد المحاولة قبل التسوق.');return;}
+            productVariantStock = {};
+            (variantRows || []).forEach(v => {
+                const key = String(v.product_id);
+                if (!productVariantStock[key]) productVariantStock[key] = { count: 0, available: false };
+                productVariantStock[key].count++;
+                if (Number(v.stock) > 0) productVariantStock[key].available = true;
+            });
+            await fetchActiveCategories();
+            renderHomeSections();
+        }
+
+        async function fetchActivePromotions(){
+            const {data,error}=await supabaseClient.rpc('public_list_active_promotions');
+            const banner=document.getElementById('promotionBanner');
+            if(!banner)return;
+            if(error){console.warn('Active promotions unavailable:',error);banner.replaceChildren();banner.hidden=true;return;}
+            const items=Array.isArray(data)?data:[];
+            const AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
+            const arNum=n=>String(n).replace(/\d/g,d=>AR_DIGITS[d]);
+            const AR_CATEGORIES={Men:'قسم الرجالي',Women:'قسم الحريمي',Sports:'قسم الرياضة',Kids:'قسم الأطفال'};
+            const AR_ORDINALS={1:'الأول',2:'الثاني',3:'الثالث',4:'الرابع',5:'الخامس'};
+            const offers=items.map(p=>{
+                const cat=(p.target_category||'').trim();
+                if(p.promotion_type==='buy_x_get_y'){
+                    const buy=Number(p.buy_quantity)||2;
+                    const free=Number(p.free_quantity)||1;
+                    if(english)return `BUY ${buy} GET ${free} FREE${cat?` on ${cat} items`:''}`;
+                    const ord=AR_ORDINALS[buy+free]||arNum(buy+free);
+                    return `اشترِ ${arNum(buy)}${cat?` من ${AR_CATEGORIES[cat]||cat}`:''} واحصل على ${ord} مجانًا`;
+                }
+                if(p.promotion_type==='free_shipping'){
+                    const min=Number(p.min_quantity)||3;
+                    if(english)return `BUY ${min}+ GET FREE DELIVERY${cat?` on ${cat} items`:''}`;
+                    return `اشترِ ${arNum(min)} أو أكثر${cat?` من ${AR_CATEGORIES[cat]||cat}`:''} والتوصيل مجانًا`;
+                }
+                return '';
+            }).filter(Boolean);
+            if(!offers.length){banner.replaceChildren();banner.hidden=true;return;}
+            const first=items[0]||{};
+            const sameWindow=items.length>0&&items.every(p=>p.starts_at===first.starts_at&&p.ends_at===first.ends_at);
+            let windowSuffix='';
+            if(sameWindow&&first.starts_at&&first.ends_at){
+                const s=new Date(first.starts_at),e=new Date(first.ends_at);
+                if(!isNaN(s)&&!isNaN(e)&&s.getMonth()===e.getMonth()){
+                    if(english)windowSuffix=`${s.toLocaleString('en-US',{month:'short'})} ${s.getDate()}-${e.getDate()}`;
+                    else windowSuffix=`من ${arNum(s.getDate())} إلى ${arNum(e.getDate())} ${['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][s.getMonth()]}`;
+                }
+            }
+            const parts=offers.slice(0,2);
+            if(windowSuffix)parts.push(windowSuffix);
+            const message=document.createElement('span');
+            message.className='rovy-promo-message';
+            message.textContent=parts.join(' · ');
+            banner.replaceChildren(message);
+            banner.hidden=false;
+        }
+        async function fetchActiveCategories() {
+            const { data, error } = await supabaseClient.rpc('public_list_active_categories');
+            if (error) { activeCategories = []; return; }
+            activeCategories = Array.isArray(data) ? data : (Array.isArray(data?.categories) ? data.categories : []);
+            renderCategoryCards();
+        }
+
+        function renderCategoryCards() {
+            const container=document.getElementById('homeCategories');if(!container)return;container.innerHTML='';
+            const selected=currentCategory==='All'?null:activeCategories.find(c=>(c.path||c.name)===currentCategory);
+            const visible=selected?activeCategories.filter(c=>Number(c.parent_id)===Number(selected.id)):activeCategories.filter(c=>!c.parent_id);
+            if(selected){const parent=selected.parent_id?activeCategories.find(c=>Number(c.id)===Number(selected.parent_id)):null;const back=document.createElement('button');back.type='button';back.className='btn light';back.style.margin='0 0 14px';back.textContent=parent?(english?'Back to ':'رجوع إلى ')+(parent.path||parent.name):(english?'All categories':'كل الأقسام');back.addEventListener('click',()=>filterCategory(parent?(parent.path||parent.name):'All'));container.appendChild(back);}
+            const fallbackImages=['https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500','https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=500','https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=500','https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500','https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=500'];
+            visible.forEach((category,index)=>{const path=category.path||category.name;const product=allProducts.find(p=>p.category===path&&p.image_url);const card=document.createElement('div');card.className='category';card.addEventListener('click',()=>filterCategory(path));const img=document.createElement('img');img.src=product?(safeImageURL(product.image_url)||fallbackImages[index%fallbackImages.length]):fallbackImages[index%fallbackImages.length];img.alt=path;const title=document.createElement('h3');title.textContent=category.name;card.append(img,title);container.appendChild(card);});
+            document.getElementById('categories').style.display=(selected||visible.length)?'block':'none';translateCategoryCards();
+        }
+        function normalizeSearchText(value) {
+            return String(value ?? '')
+                .toLocaleLowerCase()
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .trim();
+        }
+
+        function renderHomeSections() {
+            if(currentSearchTerm){
+                document.getElementById('categories').style.display='none';document.getElementById('bestSellers').style.display='none';
+                const grid=document.getElementById('newProductsGrid'),query=normalizeSearchText(currentSearchTerm);
+                const matches=allProducts.filter(product=>[product.name,product.name_en,product.description,product.description_en,product.category].map(normalizeSearchText).join(' ').includes(query));
+                document.getElementById('newTitle').textContent=english?'Search results ('+matches.length+')':'نتائج البحث ('+matches.length+')';
+                grid.innerHTML=matches.length?matches.map(createProductCard).join(''):'<p style="grid-column:1/-1;text-align:center;color:#777;padding:24px">'+(english?'No products match your search.':'مفيش منتجات مطابقة لبحثك.')+'</p>';
+                translateVisibleProductCards();return;
+            }
+            if(currentCategory==='All'){
+                renderCategoryCards();document.getElementById('categories').style.display=activeCategories.length?'block':'none';
+                const newGrid=document.getElementById('newProductsGrid');newGrid.innerHTML='';
+                if(!allProducts.length){newGrid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#777;padding:24px">لا توجد منتجات متاحة حالياً.</p>';document.getElementById('bestSellers').style.display='none';return;}
+                allProducts.slice(0,4).forEach(p=>{newGrid.innerHTML+=createProductCard(p);});
+                const bestGrid=document.getElementById('bestProductsGrid');bestGrid.innerHTML='';const bestProducts=allProducts.slice(4,8);
+                if(bestProducts.length){bestProducts.forEach(p=>{bestGrid.innerHTML+=createProductCard(p);});document.getElementById('bestSellers').style.display='block';}else{document.getElementById('bestSellers').style.display='none';}
+            }else{
+                renderCategoryCards();document.getElementById('bestSellers').style.display='none';
+                document.getElementById('newTitle').innerText=english?'Category: '+currentCategory:'قسم: '+currentCategory;
+                const newGrid=document.getElementById('newProductsGrid');newGrid.innerHTML='';
+                const filtered=allProducts.filter(p=>p.category===currentCategory||String(p.category||'').startsWith(currentCategory+' / '));
+                if(filtered.length){filtered.forEach(p=>{newGrid.innerHTML+=createProductCard(p);});}else{newGrid.innerHTML='<p style="text-align:center;width:100%;">'+(english?'No products in this category.':'لا توجد منتجات في هذا القسم.')+'</p>';}
+                document.getElementById('newArrivals').scrollIntoView({behavior:'smooth'});
+            }
+            translateVisibleProductCards();
+        }
+        function isProductAvailable(p) {
+            const variantInfo = productVariantStock[String(p.id)];
+            return variantInfo ? variantInfo.available : Number(p.stock) > 0;
+        }
+
+        function createProductCard(p) {
+            const available = isProductAvailable(p);
+            const id=Number(p.id);
+            if(!Number.isSafeInteger(id)||id<=0)return '';
+            const name=escapeHTML((english&&p.name_en)||p.name||'منتج');
+            const image=escapeHTML(safeImageURL(p.image_url)||PLACEHOLDER_IMG);
+            const price=Number(p.price);
+            const compareAt=Number(p.compare_at_price);
+            const hasDiscount=Number.isFinite(compareAt)&&Number.isFinite(price)&&compareAt>price&&compareAt>0;
+            const discount=hasDiscount?Math.round((compareAt-price)/compareAt*100):0;
+            const category=escapeHTML(p.category||'');
+            return `
+                <article class="product-card rovy-product-card">
+                    <a class="rovy-card-media" href="product.html?id=${id}" aria-label="${english?'View ':'عرض '}${name}">
+                        <img src="${image}" alt="${name}" loading="lazy">
+                        ${hasDiscount?'<span class="rovy-card-badge">'+(english?'SAVE ':'خصم ')+discount+'%</span>':''}
+                        ${!available?'<span class="rovy-card-stock">'+(english?'Sold out':'نفد المخزون')+'</span>':''}
+                        <span class="rovy-card-view"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> ${english?'Discover':'اكتشف'}</span>
+                    </a>
+                    <div class="product-info rovy-card-info">
+                        ${category?'<div class="rovy-card-category">'+category+'</div>':''}
+                        <a href="product.html?id=${id}" class="rovy-card-title-link"><div class="product-title" data-product-name="${id}">${name}</div></a>
+                        <div class="rovy-card-price-row">
+                            <div class="product-price">${Number.isFinite(price)?price.toLocaleString('en-US'):'—'} ${english?'EGP':'جنيه'}</div>
+                            ${hasDiscount?'<del class="rovy-card-old-price">'+compareAt.toLocaleString('en-US')+' '+(english?'EGP':'جنيه')+'</del>':''}
+                        </div>
+                        <button class="add-to-cart-btn rovy-card-details" type="button" onclick="openProductDetails(${id})">${english?'View details':'عرض التفاصيل'} <i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function filterCategory(cat) {
+            currentSearchTerm = '';
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
+            currentCategory = cat;
+            renderCategoryCards();
+            renderHomeSections();
+        }
+
+        function openProductDetails(id) {
+            window.location.href = `product.html?id=${id}`;
+        }
+
+        function addToCart(id) {
+            const product = allProducts.find(p => Number(p.id) === Number(id));
+            if(!product)return;
+            const existingItem = cart.find(item => Number(item.id) === Number(id));
+            const availableStock = Number(product.stock || 0);
+            if (!Number.isSafeInteger(availableStock) || availableStock < 1 || Number(existingItem?.quantity || 0) >= availableStock) {
+                showToast(english ? 'This product is currently unavailable in the requested quantity.' : 'الكمية المطلوبة غير متاحة حاليًا في المخزون.', 'info', english ? 'Stock limit reached' : 'الكمية غير متاحة');
+                return;
+            }
+            window.rovyAnalytics?.track('add_to_cart',{product_id:Number(id)});
+            if (existingItem) existingItem.quantity += 1;
+            else cart.push({ ...product, quantity: 1 });
+            updateCart();
+            showToast(english ? 'Product added to your cart successfully.' : 'تمت إضافة المنتج إلى سلة مشترياتك بنجاح.', 'success', english ? 'Added to cart' : 'أُضيف إلى السلة');
+            document.getElementById('cartCount').style.transform = 'scale(1.5)';
+            setTimeout(() => document.getElementById('cartCount').style.transform = 'scale(1)', 200);
+        }
+
+        function updateCart() {
+            localStorage.setItem('rovyCart', JSON.stringify(cart));
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const totalPrice = document.getElementById('totalPrice');
+            let totalCount = 0, totalAmount = 0;
+            cartItemsContainer.replaceChildren();
+
+            cart.forEach(item => {
+                const id=Number(item.id),quantity=Number(item.quantity),price=Number(item.price);
+                if(!Number.isSafeInteger(id)||id<=0||!Number.isSafeInteger(quantity)||quantity<=0||!Number.isFinite(price)||price<0)return;
+                totalCount += quantity; totalAmount += price * quantity;
+                const image= safeImageURL(item.image_url)||PLACEHOLDER_IMG;
+                const name=(english&&item.name_en)||item.name||'منتج';
+                const key=String(item.cartItemId||String(id)+'-no-variant');
+                const variant=[item.size?((english?'Size: ':'المقاس: ')+item.size):'',item.color?((english?'Color: ':'اللون: ')+item.color):''].filter(Boolean).join(' · ');
+                const row=document.createElement('div');row.className='cart-item';
+                const img=document.createElement('img');img.src=image;img.alt=String(item.name||'منتج');img.loading='lazy';
+                const info=document.createElement('div');info.className='cart-item-info';
+                const title=document.createElement('h4');title.textContent=name;
+                const unit=document.createElement('p');unit.textContent=price.toLocaleString('en-US')+(english?' EGP':' جنيه')+(english?' / item':' / القطعة');
+                info.append(title,unit);
+                if(variant){const v=document.createElement('div');v.className='cart-item-variant';v.textContent=variant;info.append(v);}
+                const controls=document.createElement('div');controls.className='cart-item-controls';
+                const qty=document.createElement('div');qty.className='cart-qty-control';
+                const dec=document.createElement('button');dec.type='button';dec.textContent='−';dec.dataset.cartAction='decrease';dec.dataset.cartKey=key;dec.setAttribute('aria-label',english?'Decrease quantity':'تقليل الكمية');
+                const count=document.createElement('span');count.textContent=String(quantity);
+                const inc=document.createElement('button');inc.type='button';inc.textContent='+';inc.dataset.cartAction='increase';inc.dataset.cartKey=key;inc.setAttribute('aria-label',english?'Increase quantity':'زيادة الكمية');
+                const stock=Number(item.stock);if(Number.isFinite(stock)&&stock>=0&&quantity>=stock)inc.disabled=true;
+                qty.append(dec,count,inc);
+                const line=document.createElement('span');line.className='cart-line-total';line.textContent=(price*quantity).toLocaleString('en-US')+(english?' EGP':' ج');
+                controls.append(qty,line);info.append(controls);
+                const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.dataset.removeCart=key;remove.setAttribute('aria-label',english?'Remove item':'حذف المنتج');remove.innerHTML='<i class="fas fa-trash"></i>';remove.addEventListener('click',()=>removeFromCart(key));
+                row.append(img,info,remove);cartItemsContainer.append(row);
+            });
+            cartCount.textContent=String(totalCount);
+            totalPrice.textContent=totalAmount.toLocaleString('en-US')+(english?' EGP':' جنيه');
+            if(!cart.length){
+                const empty=document.createElement('div');empty.className='cart-empty-state';
+                empty.innerHTML='<i class="fas fa-bag-shopping"></i><strong></strong><p></p>';
+                empty.querySelector('strong').textContent=english?'Your bag is waiting':'سلتك مستنياك';
+                empty.querySelector('p').textContent=english?'Add something you love to get started.':'ضيف المنتجات اللي عجبتك وابدأ تسوق.';
+                cartItemsContainer.append(empty);
+            }
+            const checkoutBtn=document.getElementById('checkoutBtn');if(checkoutBtn)checkoutBtn.disabled=!cart.length;
+            const label=document.getElementById('cartShippingHint');if(label)label.textContent=english?'Shipping is calculated at checkout.':'رسوم الشحن بتتحسب في صفحة إتمام الطلب.';
+            translateCartNames();
+        }
+
+        function changeCartQuantity(cartItemKey,delta){
+            const key=String(cartItemKey??'');const item=cart.find(x=>String(x.cartItemId||String(x.id)+'-no-variant')===key);if(!item)return;
+            const next=Number(item.quantity)+Number(delta);if(!Number.isSafeInteger(next)||next<1)return;
+            // Variant-specific stock is stored on the cart item by product.html.
+            // Never use parent stock as a fallback for legacy variant cart entries.
+            const hasVariant=item.variantId!==undefined&&item.variantId!==null&&item.variantId!=='';
+            const stock=hasVariant?Number(item.cartStock):Number(item.stock);
+            if(delta>0&&(!Number.isSafeInteger(stock)||stock<0||next>stock)){
+                const message=hasVariant&&!Number.isSafeInteger(stock)
+                    ? (english?'Open the product page to refresh this size/color stock.':'افتح صفحة المنتج لتحديث مخزون المقاس واللون المختار.')
+                    : (english?'Only the available stock can be added.':'مش متاح كمية أكبر من المخزون الحالي.');
+                showToast(message,'info',english?'Stock limit':'حد المخزون');return;
+            }
+            item.quantity=next;updateCart();
+        }
+        function removeFromCart(cartItemKey) { const key=String(cartItemKey??'');const removed=cart.find(item=>String(item.cartItemId||String(item.id)+'-no-variant')===key);if(removed)window.rovyAnalytics?.track('remove_from_cart',{product_id:Number(removed.id)});cart=cart.filter(item=>String(item.cartItemId||String(item.id)+'-no-variant')!==key);updateCart(); }
+        document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('button[data-cart-action]');if(!b)return;changeCartQuantity(b.dataset.cartKey,b.dataset.cartAction==='increase'?1:-1);});
+        function toggleCart() { document.getElementById('cartSidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('active'); }
+        function checkout() { if (cart.length === 0) { showToast(english ? 'Add at least one product before checkout.' : 'أضف منتجاً واحداً على الأقل قبل الانتقال لإتمام الطلب.', 'info', english ? 'Your cart is empty' : 'سلتك فارغة'); return; } window.location.href = 'checkout.html'; }
+        function searchProducts() {
+            currentSearchTerm = document.getElementById('searchInput').value.trim();
+            renderHomeSections();
+        }
+        let searchTimer;
+        function searchProductsDebounced(){clearTimeout(searchTimer);searchTimer=setTimeout(searchProducts,250);}
+
+        if (english) {
+            english = false;
+            changeLanguage();
+        } else {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+            document.getElementById('langBtn').textContent = 'English';
+        }
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cartSidebar').classList.contains('open'))toggleCart();});
+        applyHomepageHeroMedia();
+        fetchProducts();
+        fetchActivePromotions();
+        if (window.location.hash === '#cart') setTimeout(() => toggleCart(), 350);
+        updateCart();
+    </script>
+
+<script src="assets/analytics.js"></script>
+
+<style id="premium-pass-live">
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap');
+.top-bar{font-size:11px!important;padding:7px 10px!important}
+.rovy-premium-hero{min-height:640px!important;background-position:center 27%!important;height:auto!important;padding-top:34px!important;padding-bottom:34px!important}
+.rovy-premium-hero .hero-content h1{font-size:clamp(36px,5.2vw,62px)!important}
+.rovy-product-card .rovy-card-media,.product-card>a:first-child{aspect-ratio:3/4!important;padding:0!important}
+.rovy-product-card .rovy-card-media img,.product-card img{object-fit:cover!important;object-position:center!important;width:100%!important;height:100%!important}
+.whatsapp-float{width:44px!important;height:44px!important;font-size:22px!important;bottom:14px!important;left:14px!important;opacity:.92}
+.rovy-edit-kicker{display:none!important}
+.rovy-edit-card-content small{display:none!important}
+.rovy-manifesto-copy a{background:#dfc18a!important;color:#17130d!important}
+.rovy-premium-hero .hero-content h1,.section-title,.rovy-edit-head h2,#styleStudioPromo h2,.rovy-manifesto-copy h2{font-family:'Amiri',serif!important}
+.rovy-premium-hero .hero-content h1{line-height:1.28!important}
+.section-title{letter-spacing:0!important}
+.rovy-card-details{display:none!important}
+.rovy-card-info{padding-top:12px!important}
+@media(min-width:901px){
+ .products-grid{grid-auto-flow:dense}
+ #newProductsGrid.products-grid,#bestProductsGrid.products-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:28px 22px!important}
+ #newProductsGrid>.product-card:first-child,#bestProductsGrid>.product-card:first-child{grid-column:span 2;grid-row:span 2}
+ #newProductsGrid>.product-card:first-child .rovy-card-media,#bestProductsGrid>.product-card:first-child .rovy-card-media,#newProductsGrid>.product-card:first-child>a:first-child,#bestProductsGrid>.product-card:first-child>a:first-child{aspect-ratio:auto!important;flex:1 1 auto!important;min-height:0!important}
+ #newProductsGrid>.product-card:nth-child(2),#bestProductsGrid>.product-card:nth-child(2){grid-column:span 2}
+ #newProductsGrid>.product-card:nth-child(2) .rovy-card-media,#bestProductsGrid>.product-card:nth-child(2) .rovy-card-media,#newProductsGrid>.product-card:nth-child(2)>a:first-child,#bestProductsGrid>.product-card:nth-child(2)>a:first-child{aspect-ratio:3/2!important}
+ section:not(.rovy-trust-strip){padding-top:52px!important;padding-bottom:52px!important}
+}
+@media(max-width:768px){
+ header{position:static!important}
+ .top-bar{font-size:10.5px!important}
+ .rovy-premium-hero{min-height:560px!important;display:flex!important;align-items:flex-end!important;background-size:cover!important;background-position:44% 0%!important;background-image:linear-gradient(0deg,rgba(10,9,8,.88) 0%,rgba(10,9,8,.66) 36%,rgba(10,9,8,.0) 62%),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1100&q=78')!important;height:auto!important;padding:26px 20px 24px!important}
+ html,body{overflow-x:hidden!important}
+ .cart-sidebar:not(.open):not(.active){display:none!important}
+ .rovy-premium-hero .hero-content{width:100%!important;margin:0!important}
+ .rovy-premium-hero .hero-content h1{font-size:32px!important;margin-bottom:10px!important;line-height:1.32!important}
+ .rovy-premium-hero .hero-content p{margin-bottom:16px!important;line-height:1.7!important}
+ .rovy-hero-note{margin-top:14px!important}
+ .rovy-trust-strip{padding:12px 14px!important;gap:10px 8px!important}
+ section:not(.rovy-trust-strip){padding:28px 16px!important}
+ .rovy-edit-section{padding:28px 16px 14px!important}
+ .section-title{margin-bottom:16px!important}
+ #newProductsGrid>.product-card:first-child,#bestProductsGrid>.product-card:first-child{grid-column:span 2}
+ #newProductsGrid>.product-card:first-child .rovy-card-media,#bestProductsGrid>.product-card:first-child .rovy-card-media,#newProductsGrid>.product-card:first-child>a:first-child,#bestProductsGrid>.product-card:first-child>a:first-child{aspect-ratio:4/3!important}
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const cat={Men:'رجالي',Women:'حريمي',Sports:'رياضة',MEN:'رجالي',WOMEN:'حريمي',SPORTS:'رياضة',ACCESSORIES:'إكسسوارات',Accessories:'إكسسوارات'};
+ const names={'شنطة كتف سوداء':'شنطة كتف حمراء','سنيكرز أبيض':'سنيكرز أحمر','قميص كاجوال بيج':'قميص أبيض كاجوال','بنطلون جينز أزرق':'بنطلون جينز داكن'};
+ const clean=t=>{let c=t.replace('[TEST]','').replace('[تجريبي]','').trim();return names[c]||c};
+ const set=(e,v)=>{ if(e&&e.textContent.trim()!==v) e.textContent=v; };
+ const fix=()=>{
+  const ar=(typeof english==='undefined')||!english;
+  const tb=document.getElementById('topBar'); if(tb&&tb.textContent.includes('🚚')) tb.textContent=tb.textContent.replace('🚚','').trim();
+  document.querySelectorAll('*').forEach(e=>{ if(e.children.length) return; const t=e.textContent.trim();
+   if(ar&&e.closest('.category,[class*=category]')&&cat[t]) set(e,cat[t]);
+   if(t.includes('[TEST]')||t.includes('[تجريبي]')) set(e,clean(t));
+  });
+  document.querySelectorAll('[class*=discount],[class*=badge],[class*=old],del,s').forEach(e=>{ if(!e.closest('.cart-sidebar')&&(/خصم|SAVE/i.test(e.textContent)||e.tagName=='DEL'||e.tagName=='S'||/old/.test(e.className))&&/(%|جنيه|EGP)/.test(e.textContent))e.style.display='none'});
+  document.querySelectorAll('#styleStudioPromo div').forEach(e=>{ if(!e.children.length&&e.textContent.trim()==='ROVY STYLE STUDIO') e.style.display='none' });
+  document.querySelectorAll('a.rovy-edit-card[href="style-studio.html"]').forEach(a=>{
+   a.setAttribute('href','#bestSellers');
+   const st=a.querySelector('strong'), sp=a.querySelector('span[data-ar]');
+   if(ar){ set(st,'منتجات مميزة'); if(sp&&!sp.textContent.includes('شوف المنتجات')) sp.innerHTML='شوف المنتجات المميزة <i class="fas fa-arrow-left" aria-hidden="true"></i>'; }
+   else{ set(st,'Best sellers'); if(sp&&!sp.textContent.includes('featured')) sp.innerHTML='Shop featured products <i class="fas fa-arrow-left" aria-hidden="true"></i>'; }
+  });
+ };
+ fix(); new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+});
+</script>
+
+</body>
+</html>
