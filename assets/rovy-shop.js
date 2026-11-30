@@ -230,7 +230,7 @@
     html += '<div class="products-grid">' + (list.length
       ? list.map(function (p) {
           if (card) { try { return card(p); } catch (e) {} }
-          return '<a class="rx-rail-card" href="product.html?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
+          return '<a class="rx-rail-card" href="/product?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
         }).join('')
       : '<p class="rx-empty">' + esc(t('مفيش منتجات مطابقة للفلاتر دي', 'No products match these filters')) + '</p>') + '</div>';
     section.innerHTML = html;

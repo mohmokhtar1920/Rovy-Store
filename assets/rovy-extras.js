@@ -297,7 +297,7 @@
     var cards = (root || document).querySelectorAll('.rovy-product-card');
     Array.prototype.forEach.call(cards, function (card) {
       if (card.dataset.rxReady === '1') return;
-      var link = card.querySelector('a[href*="product.html?id="]');
+      var link = card.querySelector('a[href*="product.html?id="], a[href*="/product?id="]');
       if (!link) return;
       var m = /id=(\d+)/.exec(link.getAttribute('href') || '');
       if (!m) return;
@@ -396,7 +396,7 @@
         '<p class="rx-item-price">' + esc(money(p.price)) + '</p>',
         '<div class="rx-item-actions">',
         '<button class="rx-mini" data-rx-add="' + Number(p.id) + '">' + esc(t('أضف للسلة', 'Add to cart')) + '</button>',
-        '<a class="rx-mini" style="text-decoration:none;color:inherit" href="product.html?id=' + Number(p.id) + '">' + esc(t('التفاصيل', 'Details')) + '</a>',
+        '<a class="rx-mini" style="text-decoration:none;color:inherit" href="/product?id=' + Number(p.id) + '">' + esc(t('التفاصيل', 'Details')) + '</a>',
         '<button class="rx-mini" data-rx-remove="' + Number(p.id) + '">' + esc(t('حذف', 'Remove')) + '</button>',
         '</div></div></div>'
       ].join('');
@@ -592,7 +592,7 @@
     html += '<div class="products-grid">' + (list.length
       ? list.map(function (p) {
           if (card) { try { return card(p); } catch (e) {} }
-          return '<a class="rx-rail-card" href="product.html?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
+          return '<a class="rx-rail-card" href="/product?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
         }).join('')
       : '<p style="grid-column:1/-1;text-align:center;color:#777;padding:24px">' + esc(t('مفيش منتجات مطابقة للفلاتر دي', 'No products match these filters')) + '</p>') + '</div>';
     section.innerHTML = html;
@@ -603,7 +603,7 @@
   /* ---------- rails: recently viewed + complementary ---------- */
   function railHtml(title, list) {
     return '<h2>' + esc(title) + '</h2><div class="rx-rail-grid">' + list.map(function (p) {
-      return '<a class="rx-rail-card" href="product.html?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '" loading="lazy"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
+      return '<a class="rx-rail-card" href="/product?id=' + Number(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(nameOf(p)) + '" loading="lazy"><span>' + esc(nameOf(p)) + '</span><small>' + esc(money(p.price)) + '</small></a>';
     }).join('') + '</div>';
   }
   function mountRecentRail() {
@@ -768,13 +768,16 @@
       };
       if (cur.image_url) ld.image = [cur.image_url];
       try { var rs = window.rovyReviewStats; if (rs && rs.reviewCount > 0 && rs.ratingValue > 0) { ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: rs.ratingValue, reviewCount: rs.reviewCount, bestRating: 5, worstRating: 1 }; } } catch (e) {}
+      if (/تجريبي|\btest\b|\bdemo\b/i.test(String(cur.name || '') + ' ' + String(cur.name_en || ''))) return;
+      if (!document.getElementById('rovy-product-jsonld')) {
       var s1 = document.createElement('script');
       s1.type = 'application/ld+json';
       s1.id = 'rx-jsonld-product';
       s1.textContent = JSON.stringify(ld);
       document.head.appendChild(s1);
+      }
       var crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: t('الرئيسية', 'Home'), item: location.origin + '/index.html' },
+        { '@type': 'ListItem', position: 1, name: t('الرئيسية', 'Home'), item: location.origin + '/' },
         { '@type': 'ListItem', position: 2, name: name, item: url }
       ] };
       var s2 = document.createElement('script');
