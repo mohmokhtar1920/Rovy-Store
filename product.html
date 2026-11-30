@@ -338,7 +338,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             document.documentElement.dir=english?'ltr':'rtl';
             document.getElementById('productLangBtn').textContent=english?'العربية':'English';
             document.getElementById('backLink').innerHTML=english?'<i class="fas fa-arrow-left"></i> Back':'<i class="fas fa-arrow-right"></i> العودة';
-            document.title=english?'Product Details | ROVY STORE':'تفاصيل المنتج | ROVY STORE';
+            document.title=currentProduct ? ((english ? (currentProduct.name_en || currentProduct.name) : currentProduct.name) + ' | ROVY STORE') : (english?'Product Details | ROVY STORE':'تفاصيل المنتج | ROVY STORE');
             document.querySelector('.reviews-title').textContent=english?'Reviews & Ratings':'التقييمات والمراجعات';
             document.querySelector('.add-review-form h3').textContent=english?'Write a Review':'أضف تقييمك';
             const labels=document.querySelectorAll('#addReviewForm label');
@@ -458,6 +458,69 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
 
         const productId = new URLSearchParams(window.location.search).get('id');
 
+        function updateProductSeo(product) {
+            if (!product) return;
+            const cleanText = value => String(value || '').replace(/<[^>]*>/g, ' ').trim();
+            const name = cleanText(product.name) || 'منتج';
+            const description = cleanText(product.description) || ('اكتشف ' + name + ' ضمن منتجات ROVY STORE. راجع تفاصيل المنتج والسعر والمقاسات والألوان المتاحة قبل الطلب.');
+            const imageList = [product.image_url];
+            let gallery = product.gallery_images;
+            if (typeof gallery === 'string') { try { gallery = JSON.parse(gallery); } catch (_) { gallery = []; } }
+            if (Array.isArray(gallery)) imageList.push(...gallery);
+            const images = imageList.filter(Boolean).map(value => {
+                try { return new URL(value, location.origin).href; } catch (_) { return ''; }
+            }).filter(Boolean);
+            const canonicalUrl = 'https://rovy-store.pages.dev/product.html?id=' + encodeURIComponent(String(product.id));
+            const setMeta = (selector, value, attr='content') => {
+                let node = document.querySelector(selector);
+                if (!node) {
+                    node = document.createElement('meta');
+                    const match = selector.match(/(name|property)="([^"]+)"/);
+                    if (match) node.setAttribute(match[1], match[2]);
+                    document.head.appendChild(node);
+                }
+                node.setAttribute(attr, value);
+            };
+            document.title = name + ' | ROVY STORE';
+            const descriptionNode = document.querySelector('meta[name="description"]');
+            if (descriptionNode) descriptionNode.content = description.slice(0, 300);
+            setMeta('meta[property="og:title"]', document.title);
+            setMeta('meta[property="og:description"]', description.slice(0, 300));
+            setMeta('meta[property="og:url"]', canonicalUrl);
+            if (images[0]) setMeta('meta[property="og:image"]', images[0]);
+            setMeta('meta[name="twitter:card"]', 'summary_large_image');
+            setMeta('meta[name="twitter:title"]', document.title);
+            setMeta('meta[name="twitter:description"]', description.slice(0, 300));
+            if (images[0]) setMeta('meta[name="twitter:image"]', images[0]);
+            const canonical = document.querySelector('link[rel="canonical"]');
+            if (canonical) canonical.href = canonicalUrl;
+            const stock = Array.isArray(variants) && variants.length
+                ? variants.reduce((sum, item) => sum + Math.max(0, Number(item.stock) || 0), 0)
+                : Math.max(0, Number(product.stock) || 0);
+            const price = Number(product.price);
+            const schema = {
+                '@context': 'https://schema.org',
+                '@type': 'Product',
+                name,
+                description,
+                sku: String(product.id),
+                brand: { '@type': 'Brand', name: 'ROVY STORE' },
+                image: images,
+                url: canonicalUrl,
+                offers: {
+                    '@type': 'Offer',
+                    url: canonicalUrl,
+                    priceCurrency: 'EGP',
+                    price: Number.isFinite(price) ? price.toFixed(2) : '0.00',
+                    availability: stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                    itemCondition: 'https://schema.org/NewCondition'
+                }
+            };
+            let jsonLd = document.getElementById('rovy-product-jsonld');
+            if (!jsonLd) { jsonLd = document.createElement('script'); jsonLd.id = 'rovy-product-jsonld'; jsonLd.type = 'application/ld+json'; document.head.appendChild(jsonLd); }
+            jsonLd.textContent = JSON.stringify(schema);
+        }
+
         async function loadProduct() {
             const numericProductId=Number(productId);
             const container=document.getElementById('productContainer');
@@ -469,6 +532,7 @@ header{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);pos
             const { data: vars,error:variantsError } = await supabaseClient.from('product_variants').select('*').eq('product_id', numericProductId);
             if(variantsError){container.innerHTML='<p role="alert">تعذر تحميل المقاسات والألوان والمخزون. حدّث الصفحة وحاول مرة أخرى قبل إضافة المنتج إلى السلة.</p><button type="button" onclick="location.reload()">إعادة المحاولة</button>';return;}
             variants = vars || [];
+            updateProductSeo(currentProduct);
 
             renderProduct();
             loadReviews();
