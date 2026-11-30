@@ -1,4 +1,4 @@
-// Dynamic sitemap: static pages + real, in-stock, active products (test/demo items excluded).
+// Dynamic sitemap: static pages + active non-test products, any stock (test/demo items excluded).
 const ORIGIN = 'https://rovy-store.pages.dev';
 const SB = 'https://bkjwfmjxmxgxgaxwrnsh.supabase.co/rest/v1/products';
 const KEY = 'sb_publishable_3nR3DUDrxahFNVH1j62Uow_YPexuzwb';
@@ -8,7 +8,7 @@ const isTest = (p) => /تجريبي|\btest\b|\bdemo\b/i.test(String(p.name || ''
 export async function onRequestGet() {
   const urls = PAGES.map(([p, f, pr]) => ({ loc: ORIGIN + p, f, pr }));
   try {
-    const r = await fetch(SB + '?select=id,name,name_en&is_active=eq.true&stock=gt.0&order=id', { headers: { apikey: KEY } });
+    const r = await fetch(SB + '?select=id,name,name_en&is_active=eq.true&order=id', { headers: { apikey: KEY } });
     if (r.ok) {
       for (const p of await r.json()) {
         if (!Number.isInteger(p.id) || p.id < 1 || isTest(p)) continue;
