@@ -327,7 +327,7 @@ footer p,footer a{line-height:2!important}
 .rovy-edit-card span i{transition:transform .25s}
 .rovy-edit-card:hover span i{transform:translateX(-4px)}
 .rovy-manifesto{display:grid;grid-template-columns:1fr 1fr;min-height:340px;background:#eee8de;margin:24px clamp(18px,6vw,92px) 60px}
-.rovy-manifesto-image{min-height:340px;background:#d8d0c4 url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=78') center 35%/cover no-repeat}
+.rovy-manifesto-image{position:relative;overflow:hidden;min-height:340px;background:#d8d0c4 url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=78') center 35%/cover no-repeat}
 .rovy-manifesto-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(28px,5vw,66px)}
 .rovy-manifesto-copy .rovy-edit-kicker{margin-bottom:14px}
 .rovy-manifesto-copy h2{font-size:clamp(25px,3.3vw,42px);line-height:1.45;margin:0 0 14px;font-weight:900}
@@ -518,6 +518,31 @@ footer p,footer a{line-height:2!important}
                     hero.classList.add('rovy-custom-hero-image');
                 }
             }catch(err){console.warn('Homepage hero media unavailable; using default artwork.',err);}
+        }
+        async function applyManifestoMedia(){
+            const box=document.querySelector('.rovy-manifesto-image');
+            if(!box)return;
+            try{
+                const {data,error}=await supabaseClient.from('site_media_settings').select('media_type,media_url').eq('key','manifesto').maybeSingle();
+                if(error)throw error;
+                const url=safeImageURL(data?.media_url);
+                if(!data||!url)return;
+                if(data.media_type==='video'){
+                    box.style.backgroundImage='none';
+                    let v=box.querySelector('video');
+                    if(!v){
+                        v=document.createElement('video');
+                        v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-hidden','true');
+                        v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
+                        box.appendChild(v);
+                    }
+                    if(v.getAttribute('src')!==url)v.src=url;
+                    const play=v.play();if(play&&typeof play.catch==='function')play.catch(()=>{});
+                }else{
+                    const v=box.querySelector('video');if(v){v.pause();v.remove();}
+                    box.style.backgroundImage='url('+JSON.stringify(url)+')';
+                }
+            }catch(err){console.warn('Manifesto media unavailable; using default artwork.',err);}
         }
         async function refreshAccountLink(session){
             const link=document.getElementById('accountLink');
@@ -954,6 +979,7 @@ footer p,footer a{line-height:2!important}
         }
         document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cartSidebar').classList.contains('open'))toggleCart();});
         applyHomepageHeroMedia();
+        applyManifestoMedia();
         fetchProducts();
         fetchActivePromotions();
         if (window.location.hash === '#cart') setTimeout(() => toggleCart(), 350);

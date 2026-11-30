@@ -324,6 +324,7 @@ td,th{border-bottom:1px solid #f1ede5;padding:13px 11px}
       <button class="navbtn manager-only" data-page="refunds">استردادات الشحن</button>
       <button class="navbtn" data-page="activity">سجل النشاط</button>
       <button class="navbtn owner-only" data-page="staff">الموظفون والصلاحيات</button>
+      <button class="navbtn manager-only" data-page="sessions">حضور الموظفين</button>
       <button class="navbtn manager-only" data-page="products">المنتجات</button>
       <button class="navbtn manager-only" data-page="categories">الأقسام</button>
       <button class="navbtn manager-only" data-page="shipping">الشحن والمحافظات</button>
@@ -580,6 +581,14 @@ td,th{border-bottom:1px solid #f1ede5;padding:13px 11px}
           </div>
         </div>
       </section>
+      <section id="page-sessions" class="page hidden manager-only">
+        <div class="pagehead"><div><h1>حضور الموظفين</h1><div class="muted">توقيتات تسجيل الدخول والخروج وآخر ظهور لكل موظف في لوحة التحكم.</div></div><button class="btn light" id="refreshSessions">↻ تحديث</button></div>
+        <div class="notice">تُسجَّل الجلسات تلقائيًا عند دخول الموظف إلى لوحة التحكم فقط (لا تُسجَّل جلسات عملاء المتجر). لو الموظف قفل الصفحة من غير تسجيل خروج، بنعرض «آخر ظهور» بدل وقت الخروج.</div>
+        <div class="panel">
+          <div class="panel-heading"><div><h3>سجل الجلسات</h3><p id="sessionsSummary">—</p></div><div class="invoice-toolbar" style="margin:0"><select id="sessionsRange"><option value="today">اليوم</option><option value="week" selected>آخر 7 أيام</option><option value="all">كل الجلسات</option></select></div></div>
+          <div id="sessionsTable" class="table-wrap"><div class="empty">اضغط تحديث لعرض الجلسات.</div></div>
+        </div>
+      </section>
       <section id="page-homepage" class="page hidden owner-only">
         <div class="pagehead"><div><h1>واجهة الصفحة الرئيسية</h1><div class="muted">غيّر صورة أو فيديو واجهة «اكتشف ستايلك» من هنا مباشرة.</div></div></div>
         <div class="panel" style="max-width:900px">
@@ -590,6 +599,16 @@ td,th{border-bottom:1px solid #f1ede5;padding:13px 11px}
             <div class="field full"><label>المعاينة</label><div id="heroMediaPreview" class="hero-media-preview"><span>اختار صورة أو فيديو لعرض المعاينة هنا.</span></div></div>
             <div class="field full" style="display:flex;flex-direction:row;gap:9px;flex-wrap:wrap"><button class="btn gold" type="button" id="saveHeroMedia">حفظ ونشر الواجهة</button><button class="btn light" type="button" id="resetHeroMedia">الرجوع للصورة الافتراضية</button><span id="heroMediaStatus" class="hint" style="align-self:center"></span></div>
             <div id="heroMediaError" class="error field full"></div>
+          </div>
+        </div>
+        <div class="panel" style="max-width:900px;margin-top:16px">
+          <div class="panel-heading"><div><h3>قسم «الأناقة في التفاصيل»</h3><p>غيّر صورة أو فيديو القسم التعريفي في الصفحة الرئيسية، مع معاينة قبل النشر.</p></div><span class="pill green">متاح للمالك فقط</span></div>
+          <div class="formgrid">
+            <div class="field full"><label for="slotMediaType">نوع الوسائط</label><select id="slotMediaType"><option value="image">صورة</option><option value="video">فيديو</option></select></div>
+            <div class="field full"><label for="slotMediaFile">اختيار صورة أو فيديو جديد</label><input id="slotMediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"><small class="hint">الصورة: JPG أو PNG أو WEBP أو AVIF. الفيديو: MP4 أو WEBM. الحد الأقصى 50 ميجابايت، ويفضل فيديو قصير ومضغوط.</small></div>
+            <div class="field full"><label>المعاينة</label><div id="slotMediaPreview" class="hero-media-preview"><span>اختار صورة أو فيديو لعرض المعاينة هنا.</span></div></div>
+            <div class="field full" style="display:flex;flex-direction:row;gap:9px;flex-wrap:wrap"><button class="btn gold" type="button" id="saveSlotMedia">حفظ ونشر</button><button class="btn light" type="button" id="resetSlotMedia">الرجوع للصورة الافتراضية</button><span id="slotMediaStatus" class="hint" style="align-self:center"></span></div>
+            <div id="slotMediaError" class="error field full"></div>
           </div>
         </div>
       </section>
@@ -798,6 +817,68 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     finally{btn.disabled=false;}
   });
 
+  // ---- Editable manifesto («الأناقة في التفاصيل») media slot ----
+  let slotMediaPreviewUrl=null, slotMediaCurrent=null;
+  function renderSlotMediaPreview(url,type){
+    const box=$('slotMediaPreview');box.replaceChildren();
+    if(!url){const s=document.createElement('span');s.textContent='لا توجد وسائط مخصصة — تُستخدم الصورة الافتراضية حاليًا.';box.appendChild(s);return;}
+    const el=document.createElement(type==='video'?'video':'img');
+    el.src=url;if(type==='video'){el.controls=true;el.muted=true;}
+    box.appendChild(el);
+  }
+  async function loadSlotMediaSettings(){
+    const {data,error}=await client.from('site_media_settings').select('media_type,media_url').eq('key','manifesto').maybeSingle();
+    if(error)throw error;
+    slotMediaCurrent=data||null;$('slotMediaType').value=data?.media_type||'image';
+    renderSlotMediaPreview(data?.media_url||'',data?.media_type||'image');
+    $('slotMediaStatus').textContent=data?.media_url?'الوسائط الحالية منشورة على الموقع.':'يتم استخدام الصورة الافتراضية حاليًا.';
+  }
+  $('slotMediaType').addEventListener('change',()=>{const f=$('slotMediaFile').files?.[0];if(f)previewSelectedSlotMedia(f);else renderSlotMediaPreview(slotMediaCurrent?.media_url||'',$('slotMediaType').value);});
+  function previewSelectedSlotMedia(file){
+    if(slotMediaPreviewUrl)URL.revokeObjectURL(slotMediaPreviewUrl);
+    slotMediaPreviewUrl=URL.createObjectURL(file);renderSlotMediaPreview(slotMediaPreviewUrl,file.type.startsWith('video/')?'video':'image');
+  }
+  $('slotMediaFile').addEventListener('change',()=>{
+    const f=$('slotMediaFile').files?.[0];$('slotMediaError').textContent='';
+    if(!f){renderSlotMediaPreview(slotMediaCurrent?.media_url||'',slotMediaCurrent?.media_type||'image');return;}
+    if(f.size>50*1024*1024){$('slotMediaError').textContent='حجم الملف أكبر من 50 ميجابايت.';$('slotMediaFile').value='';return;}
+    const isImage=f.type.startsWith('image/'),isVideo=f.type==='video/mp4'||f.type==='video/webm';
+    if(!isImage&&!isVideo){$('slotMediaError').textContent='نوع الملف غير مدعوم. اختار صورة أو MP4 أو WEBM.';$('slotMediaFile').value='';return;}
+    $('slotMediaType').value=isVideo?'video':'image';previewSelectedSlotMedia(f);
+  });
+  $('saveSlotMedia').addEventListener('click',async()=>{
+    const btn=$('saveSlotMedia'),file=$('slotMediaFile').files?.[0];btn.disabled=true;$('slotMediaError').textContent='';$('slotMediaStatus').textContent='جاري الحفظ والرفع…';
+    try{
+      if(staff?.role!=='owner')throw new Error('هذه الخاصية متاحة لمالك المتجر فقط.');
+      let mediaUrl=slotMediaCurrent?.media_url||null;const mediaType=file?(file.type.startsWith('video/')?'video':'image'):$('slotMediaType').value;
+      if(!file&&mediaUrl&&slotMediaCurrent?.media_type&&mediaType!==slotMediaCurrent.media_type)throw new Error('اختار ملف جديد عند التبديل بين الصورة والفيديو.');
+      $('slotMediaType').value=mediaType;
+      if(file){
+        const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+        const path='manifesto/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+        const {error:uploadError}=await client.storage.from('homepage-media').upload(path,file,{contentType:file.type,upsert:false});
+        if(uploadError)throw uploadError;
+        mediaUrl=client.storage.from('homepage-media').getPublicUrl(path).data.publicUrl;
+      }else if(!mediaUrl)throw new Error('اختار صورة أو فيديو الأول.');
+      const {error}=await client.from('site_media_settings').upsert({key:'manifesto',media_type:mediaType,media_url:mediaUrl,updated_at:new Date().toISOString(),updated_by:currentUser.id},{onConflict:'key'});
+      if(error)throw error;
+      slotMediaCurrent={media_type:mediaType,media_url:mediaUrl};$('slotMediaFile').value='';renderSlotMediaPreview(mediaUrl,mediaType);
+      $('slotMediaStatus').textContent='تم الحفظ. حدّث الصفحة الرئيسية لمشاهدة التغيير.';notify('تم تحديث قسم «الأناقة في التفاصيل» بنجاح.');
+    }catch(err){$('slotMediaError').textContent=err.message||'تعذر حفظ الوسائط.';$('slotMediaStatus').textContent='';}
+    finally{btn.disabled=false;}
+  });
+  $('resetSlotMedia').addEventListener('click',async()=>{
+    if(staff?.role!=='owner')return;if(!await rovyConfirm('الرجوع للصورة الافتراضية في قسم «الأناقة في التفاصيل»؟'))return;
+    const btn=$('resetSlotMedia');btn.disabled=true;$('slotMediaError').textContent='';
+    try{
+      const {error}=await client.from('site_media_settings').upsert({key:'manifesto',media_type:'image',media_url:null,updated_at:new Date().toISOString(),updated_by:currentUser.id},{onConflict:'key'});
+      if(error)throw error;
+      slotMediaCurrent={media_type:'image',media_url:null};$('slotMediaType').value='image';$('slotMediaFile').value='';
+      renderSlotMediaPreview('','image');$('slotMediaStatus').textContent='تم الرجوع للصورة الافتراضية.';notify('تمت إعادة الصورة الافتراضية.');
+    }catch(err){$('slotMediaError').textContent=err.message||'تعذر إعادة الصورة الافتراضية.';}
+    finally{btn.disabled=false;}
+  });
+
   $('loginView').classList.remove('hidden'); $('loginError').textContent=message;
   }
   function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
@@ -823,6 +904,7 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('hidden',staff.role!=='owner'));
   }
   let enteringApp=false;
+  let staffSessionId=null, staffHeartbeat=null, staffAccessToken=null;
   async function enterApp() {
     if(enteringApp)return;
     enteringApp=true;
@@ -831,6 +913,7 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
       if(error || !user){showLogin('سجّل الدخول للمتابعة.');return;}
       currentUser=user;
       await loadStaff();
+      startStaffSession();
       showApp();
       await loadOrders();
       if(isManager()) { try { await loadShippingRefunds(); } catch(e) { console.warn("Shipping refunds unavailable:",e); } }
@@ -854,11 +937,63 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
     } catch(err) { $('loginError').textContent=err.message || 'تعذر تسجيل الدخول.'; }
     finally { $('loginBtn').disabled=false; $('loginBtn').textContent='تسجيل الدخول'; }
   });
-  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();staff=null;orders=[];products=[];coupons=[];showLogin('تم تسجيل الخروج.');});
+  $('logoutBtn').addEventListener('click',async()=>{endStaffSession();await client.auth.signOut();staff=null;orders=[];products=[];coupons=[];showLogin('تم تسجيل الخروج.');});
   client.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT'){staff=null;showLogin();}
+    if(event==='SIGNED_OUT'){endStaffSession();staff=null;showLogin();}
     if(event==='SIGNED_IN' && session && $('appView').classList.contains('hidden')){setTimeout(()=>{if($('appView').classList.contains('hidden'))enterApp();},0);}
   });
+
+  async function startStaffSession(){
+    try{
+      const {data:{session}}=await client.auth.getSession();
+      staffAccessToken=session?.access_token||null;
+      await client.from('staff_sessions').update({logout_at:new Date().toISOString()}).eq('user_id',currentUser.id).is('logout_at',null);
+      const {data,error}=await client.from('staff_sessions').insert({user_id:currentUser.id,user_agent:navigator.userAgent.slice(0,200)}).select('id').single();
+      if(error)throw error;
+      staffSessionId=data.id;
+      if(staffHeartbeat)clearInterval(staffHeartbeat);
+      staffHeartbeat=setInterval(()=>{
+        if(!staffSessionId)return;
+        client.from('staff_sessions').update({last_seen_at:new Date().toISOString()}).eq('id',staffSessionId).then(({error})=>{if(error)console.warn('staff heartbeat failed',error);});
+      },60000);
+    }catch(e){console.warn('staff session start failed',e);}
+  }
+  function endStaffSession(){
+    if(staffHeartbeat){clearInterval(staffHeartbeat);staffHeartbeat=null;}
+    const id=staffSessionId;staffSessionId=null;
+    if(!id)return;
+    const body=JSON.stringify({logout_at:new Date().toISOString()});
+    if(staffAccessToken){
+      fetch(SUPABASE_URL+'/rest/v1/staff_sessions?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,authorization:'Bearer '+staffAccessToken,'content-type':'application/json',prefer:'return=minimal'},body,keepalive:true}).catch(()=>{});
+    }else{
+      client.from('staff_sessions').update({logout_at:new Date().toISOString()}).eq('id',id).then(()=>{});
+    }
+  }
+  window.addEventListener('pagehide',endStaffSession);
+
+  let staffSessions=[], sessionsRange='week';
+  async function loadStaffSessions(){
+    if(!isManager())return;
+    let from=null;
+    if(sessionsRange==='today'){from=new Date();from.setHours(0,0,0,0);}
+    else if(sessionsRange==='week'){from=new Date(Date.now()-7*86400000);}
+    const data=await rpc('admin_list_staff_sessions',from?{p_from:from.toISOString()}:{});
+    staffSessions=Array.isArray(data)?data:[];
+    renderStaffSessions();
+  }
+  function renderStaffSessions(){
+    const fmt=v=>v?new Date(v).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'—';
+    const now=Date.now();
+    $('sessionsSummary').textContent=staffSessions.length?staffSessions.length+' جلسة':'لا توجد جلسات في الفترة المحددة.';
+    $('sessionsTable').innerHTML=staffSessions.length?'<table><thead><tr><th>الموظف</th><th>الصلاحية</th><th>تسجيل الدخول</th><th>تسجيل الخروج</th><th>آخر ظهور</th><th>الحالة</th></tr></thead><tbody>'+
+      staffSessions.map(s=>{
+        const online=!s.logout_at&&(now-new Date(s.last_seen_at).getTime()<3*60000);
+        const status=s.logout_at?'<span class="pill">مغلقة</span>':(online?'<span class="pill green">متصل الآن</span>':'<span class="pill blue">بدون خروج</span>');
+        return '<tr><td><strong>'+esc(s.full_name||'—')+'</strong><div class="muted">'+esc(s.email||'')+'</div></td><td>'+esc(({owner:'مالك المتجر',manager:'مدير',customer_service:'خدمة العملاء',shipping:'الشحن'})[s.role]||s.role||'—')+'</td><td>'+fmt(s.login_at)+'</td><td>'+fmt(s.logout_at)+'</td><td>'+fmt(s.last_seen_at)+'</td><td>'+status+'</td></tr>';
+      }).join('')+'</tbody></table>':'<div class="empty">لا توجد جلسات مسجلة بعد. تظهر الجلسات بعد أول تسجيل دخول للوحة التحكم.</div>';
+  }
+  $('refreshSessions').addEventListener('click',()=>loadStaffSessions().catch(err=>notify(err.message||'تعذر تحميل الجلسات.',true)));
+  $('sessionsRange').addEventListener('change',e=>{sessionsRange=e.target.value;loadStaffSessions().catch(err=>notify(err.message||'تعذر تحميل الجلسات.',true))});
 
 
   let storeInvoices=[];
@@ -1493,6 +1628,7 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
       if(page==='invoices'&&!['owner','manager','customer_service'].includes(staff?.role))return;
       if(page==='waybills'&&!['owner','manager','customer_service'].includes(staff?.role))return;
       if(page==='staff'&&staff?.role!=='owner')return;
+      if(page==='sessions'&&!isManager())return;
       if(page==='payments'&&!['owner','manager','customer_service'].includes(staff?.role))return;
       if(page==='reviews'&&!['owner','manager','customer_service'].includes(staff?.role))return;
       document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b===nav));
@@ -1501,6 +1637,8 @@ function rovyPrompt(message,options={}){return rovyDialog({kind:'prompt',title:'
       if(page==='reviews')loadProductReviews().catch(err=>notify(err.message||'تعذر تحميل التقييمات.',true));
       if(page==='finance')loadFinancialCenter().catch(err=>notify(err.message||'تعذر تحميل المركز المالي.',true));
        if(page==='homepage')loadHeroMediaSettings().catch(err=>{$('heroMediaError').textContent=err.message||'تعذر تحميل إعدادات الواجهة.';});
+       if(page==='homepage')loadSlotMediaSettings().catch(err=>{$('slotMediaError').textContent=err.message||'تعذر تحميل إعدادات القسم.';});
+      if(page==='sessions')loadStaffSessions().catch(err=>notify(err.message||'تعذر تحميل جلسات الموظفين.',true));
       if(page==='invoices')loadStoreInvoices().catch(err=>notify(err.message||'تعذر تحميل الفواتير.',true));
       if(page==='waybills')loadStoreWaybills().catch(err=>notify(err.message||'تعذر تحميل البوليصات.',true));
       return;
