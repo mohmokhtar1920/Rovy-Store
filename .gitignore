@@ -1,0 +1,6 @@
+# Local Cloudflare/Wrangler dev state (never commit)
+.wrangler/
+.dev.vars
+node_modules/
+.DS_Store
+*.log
