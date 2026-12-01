@@ -1,0 +1,4 @@
+project_id = "bkjwfmjxmxgxgaxwrnsh"
+
+[functions.order-email-notifications]
+verify_jwt = false
