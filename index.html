@@ -718,7 +718,8 @@ footer p,footer a{line-height:2!important}
             ]);
             const { data, error } = productsRes;
             if (error){console.error('Products load error:',error);showStoreLoadError('تعذر تحميل المنتجات الآن. تحقق من الاتصال وحاول مرة أخرى.');return;}
-            allProducts = Array.isArray(data)?data:[];
+            const isTestProduct = (p) => /تجريبي|\btest\b|\bdemo\b/i.test(String(p.name||'')+' '+String(p.name_en||''));
+            allProducts = (Array.isArray(data)?data:[]).filter(p => !isTestProduct(p));
             const { data: variantRows,error:variantError } = variantsRes;
             if(variantError){console.error('Product variants load error:',variantError);showStoreLoadError('تعذر التحقق من مخزون المقاسات والألوان. أعد المحاولة قبل التسوق.');return;}
             productVariantStock = {};
@@ -1039,8 +1040,7 @@ footer p,footer a{line-height:2!important}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const cat={Men:'رجالي',Women:'حريمي',Sports:'رياضة',MEN:'رجالي',WOMEN:'حريمي',SPORTS:'رياضة',ACCESSORIES:'إكسسوارات',Accessories:'إكسسوارات'};
- const names={'شنطة كتف سوداء':'شنطة كتف حمراء','سنيكرز أبيض':'سنيكرز أحمر','قميص كاجوال بيج':'قميص أبيض كاجوال','بنطلون جينز أزرق':'بنطلون جينز داكن'};
- const clean=t=>{let c=t.replace('[TEST]','').replace('[تجريبي]','').trim();return names[c]||c};
+ const clean=t=>t.replace('[TEST]','').replace('[تجريبي]','').trim();
  const set=(e,v)=>{ if(e&&e.textContent.trim()!==v) e.textContent=v; };
  const fix=()=>{
   const ar=(typeof english==='undefined')||!english;

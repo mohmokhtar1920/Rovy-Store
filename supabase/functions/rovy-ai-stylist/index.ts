@@ -166,7 +166,9 @@ Deno.serve(async (req: Request) => {
     list.push(variant);
     variantsByProduct.set(key, list);
   }
-  const catalog = products.filter(p => departmentOf(p) === department).filter(p => {
+  const catalog = products
+    .filter(p => !/تجريبي|\btest\b|\bdemo\b/i.test(String(p.name ?? '') + ' ' + String(p.name_en ?? '')))
+    .filter(p => departmentOf(p) === department).filter(p => {
     const list = variantsByProduct.get(String(p.id));
     return list ? list.some(v => Number(v.stock) > 0) : Number(p.stock) > 0;
   }).map(p => ({

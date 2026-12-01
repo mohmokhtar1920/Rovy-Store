@@ -1350,8 +1350,7 @@ body{background:#f7f4ee!important}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const cat={Men:'رجالي',Women:'حريمي',Sports:'رياضة',MEN:'رجالي',WOMEN:'حريمي',SPORTS:'رياضة',ACCESSORIES:'إكسسوارات',Accessories:'إكسسوارات'};
- const names={'شنطة كتف سوداء':'شنطة كتف حمراء','سنيكرز أبيض':'سنيكرز أحمر','قميص كاجوال بيج':'قميص أبيض كاجوال','بنطلون جينز أزرق':'بنطلون جينز داكن'};
- const clean=t=>{let c=t.replace('[TEST]','').replace('[تجريبي]','').trim();return names[c]||c};
+ const clean=t=>t.replace('[TEST]','').replace('[تجريبي]','').trim();
  const fix=()=>{
   const ar=(typeof english==='undefined')||!english;
   document.querySelectorAll('.tryon-btn').forEach(b=>{ if(b.textContent.includes('✨')) b.textContent=b.textContent.replace('✨','').trim() });
