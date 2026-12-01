@@ -1,7 +1,7 @@
 /* ROVY Admin service worker (scope /admin/).
    Caches only the offline shell of icons. Never touches HTML, API, Supabase or auth requests.
    Also receives web push messages for new orders and opens the orders page on tap. */
-const V='rovy-admin-v3';
+const V='rovy-admin-v4';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -22,7 +22,7 @@ self.addEventListener('push',e=>{
   const options={
     body:data.body||'',
     icon:'/admin/admin-icon-192.png',
-    badge:'/admin/admin-badge-96.png',
+    badge:'/admin/admin-badge-96.png?v=2',
     dir:'rtl',
     lang:'ar',
     tag:data.tag||'rovy-order',
