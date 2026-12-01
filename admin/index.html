@@ -312,7 +312,7 @@ td,th{border-bottom:1px solid #f1ede5;padding:13px 11px}
  main{padding-bottom:20px}
 }
 </style>
-<link rel="manifest" href="https://rovy-store.pages.dev/admin/admin.webmanifest"><link rel="apple-touch-icon" href="https://rovy-store.pages.dev/admin/admin-touch-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROVY Admin"><script>if("serviceWorker" in navigator&&location.hostname==="rovy-store.pages.dev"){addEventListener("load",function(){navigator.serviceWorker.register("/admin/admin-sw.js",{scope:"/admin/"}).catch(function(){})})}</script><meta name="theme-color" content="#171717"><link rel="icon" type="image/svg+xml" href="https://rovy-store.pages.dev/admin/admin-touch-180.png"><meta name="description" content="لوحة إدارة ROVY STORE لإدارة الطلبات والمنتجات والمخزون والشحن."><meta name="theme-color" content="#171717">    <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="https://rovy-store.pages.dev/admin/admin.webmanifest"><link rel="apple-touch-icon" href="https://rovy-store.pages.dev/admin/admin-touch-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROVY Admin"><script>if("serviceWorker" in navigator&&/(^|\.)rovy-store\.pages\.dev$/.test(location.hostname)){addEventListener("load",function(){navigator.serviceWorker.register("/admin/admin-sw.js",{scope:"/admin/"}).catch(function(){})})}</script><script src="admin-push.js" defer></script><meta name="theme-color" content="#171717"><link rel="icon" type="image/svg+xml" href="https://rovy-store.pages.dev/admin/admin-touch-180.png"><meta name="description" content="لوحة إدارة ROVY STORE لإدارة الطلبات والمنتجات والمخزون والشحن."><meta name="theme-color" content="#171717">    <meta name="robots" content="noindex,nofollow">
 
 </head>
 <body>
@@ -760,6 +760,8 @@ td,th{border-bottom:1px solid #f1ede5;padding:13px 11px}
   const $ = (id) => document.getElementById(id);
   const localISODate=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   let currentUser = null, staff = null, orders = [], products = [], coupons = [], promotions = [], categories = [], shippingGovernorates = [], productImages = [], staffMembers = [], activityItems = [], financialSummary = null, financialExpenses = [], shippingCompanies = [], shippingAccountOrders = [], shippingRemittances = [], shippingAccountsSummary = null, toastTimer = null;
+  /* Shared with admin-push.js (order push notifications). Read-only accessors. */
+  window.rovyAdmin = { client, getUser: () => currentUser, getStaff: () => staff };
   $('togglePassword').addEventListener('click',()=>{
   const passwordInput=$('password');
   const isHidden=passwordInput.type==='password';
