@@ -293,6 +293,15 @@ footer p,footer a{line-height:2!important}
   .rovy-product-card .product-price{font-size:13px!important}
   .rovy-product-card .rovy-card-details{min-height:40px;padding:9px 10px!important}
 }
+/* Card overlays: each gets its own corner. Discount badge = top inline-start,
+   wishlist/compare buttons = top inline-end, sold-out label = bottom inline-start. */
+html[dir] .rovy-product-card .rx-card-actions{left:auto;right:auto;inset-inline-start:auto;inset-inline-end:13px;top:13px}
+html[dir] .rovy-product-card .rovy-card-badge{max-width:calc(100% - 78px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[dir] .rovy-product-card .rovy-card-stock{top:auto;bottom:13px;inset-inline-end:auto;inset-inline-start:13px}
+@media(max-width:768px){
+  html[dir] .rovy-product-card .rx-card-actions{top:8px;inset-inline-end:8px;gap:5px}
+  html[dir] .rovy-product-card .rovy-card-stock{bottom:8px;inset-inline-start:8px}
+}
 </style>
     <meta name="description" content="اكتشف أحدث الملابس والإكسسوارات من ROVY STORE. تسوق بسهولة، اختر المقاس واللون، واطلب مع الدفع عند الاستلام.">
     <meta name="theme-color" content="#171717"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROVY"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="pwa-touch.png"><script src="app-boot.js" defer></script>
